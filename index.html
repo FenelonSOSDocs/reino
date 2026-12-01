@@ -3436,12 +3436,65 @@ window.svg=svg=function(a,fundo=true){
   const out=`<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="Avatar em pixel art">${r}</svg>`;
   if(_svgC.size>200)_svgC.clear();_svgC.set(key,out);return out};
 
+// ---------- ícone próprio de cada item visual (desenhado a partir do próprio item) ----------
+function refVis(gu){const a={...PADRAO[gu].m,guilda:gu,etapa:0};
+  const semCh=Math.max(0,(G[gu]&&G[gu].chapeus||[]).findIndex(c=>c.nome==="Nenhum"));const aa={...a,chapeu:semCh};
+  const m=montar(aa);const M=medidas(m);const pele=new Set(a.peleHex?rampa(a.peleHex):PELE[(a.pele||0)%PELE.length]);
+  let fy=1e9,fx=[];for(const k in m){const [x,y]=k.split(",").map(Number);if(pele.has(m[k])&&y<M.mny+60&&y<fy)fy=y}
+  for(const k in m){const [x,y]=k.split(",").map(Number);if(pele.has(m[k])&&y>=fy&&y<=fy+14)fx.push(x)}
+  const l=Math.min(...fx),r=Math.max(...fx);M.cx2=Math.round((l+r)/2);let ty=fy;for(const k in m){const [x,y]=k.split(",").map(Number);if(x>=l+2&&x<=r-2&&y<ty)ty=y}
+  M.topoCab=ty;M.topoCorpo=fy+30;
+  const mm={};for(const k in m){const [x,y]=k.split(",").map(Number);mm[(x+FX)+","+(y+FY)]=m[k]}
+  return {mm,MS:{...M,mnx:M.mnx+FX,mxx:M.mxx+FX,mny:M.mny+FY,mxy:M.mxy+FY,cx:M.cx+FX,cx2:M.cx2+FX,topoCab:M.topoCab+FY,topoCorpo:M.topoCorpo+FY}}}
+const _refV={};const refDe=gu=>_refV[gu]||(_refV[gu]=refVis(gu));
+function pixVis(v){
+  if(v.cat==="moldura"){const [c0,c1,c2,c3]=v.cores,o={},N=18;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const b=Math.min(x,y,N-1-x,N-1-y);if(b<3)o[x+","+y]=b===0?c3:b===1?(x<y?c1:c2):c0;else o[x+","+y]="#1a1424"}
+    [[0,0],[N-6,0],[0,N-6],[N-6,N-6]].forEach(([x,y])=>{for(let j=0;j<6;j++)for(let i=0;i<6;i++)o[(x+i)+","+(y+j)]=(i===0||j===0||i===5||j===5)?c3:(i===1||j===1)?c0:c1;
+      o[(x+2)+","+(y+2)]=v.gema;o[(x+3)+","+(y+2)]=v.gema;o[(x+2)+","+(y+3)]=v.gema;o[(x+3)+","+(y+3)]=cl(v.gema,-.3);o[(x+2)+","+(y+2)]="#ffffff"});
+    if(v.runas)for(let i=7;i<N-7;i+=2){o[i+",1"]=c0;o[i+","+(N-2)]=c0;o["1,"+i]=c0;o[(N-2)+","+i]=c0}
+    return o}
+  if(v.cat==="capa"){const o={},cx=11;
+    const pts=forma((x,y)=>{const hw=Math.round(4+y*0.36);if(Math.abs(x-cx)>hw)return false;if(y>=22&&((x+1)%4)<2)return false;return true},0,3,22,23);
+    const forro=new Set([...pts].filter(k=>{const [x,y]=k.split(",").map(Number);return y>7&&x>=cx+Math.round(4+y*0.36)-2}));
+    const corpo=new Set([...pts].filter(k=>!forro.has(k)));sombrear(corpo,v.cor,o,"#1a1020");sombrear(forro,v.forro,o,"#1a1020");
+    for(let y=0;y<4;y++)for(let x=cx-5+(y<1?1:0);x<=cx+5-(y<1?1:0);x++)o[x+","+y]=y===0?cl(v.forro,.35):y===3?cl(v.forro,-.35):v.forro;
+    for(let x=cx-6;x<=cx+6;x++){if(!o[x+",-1"])o[x+",-1"]="#1a1020"}o[(cx-6)+",0"]="#1a1020";o[(cx+6)+",0"]="#1a1020";
+    o[cx+",1"]="#fff0a0";o[(cx+1)+",1"]="#f0c040";o[cx+",2"]="#f0c040";o[(cx+1)+",2"]="#a8742a";
+    const em=v.estrela?["..a..",".aaa.","aaaaa",".aaa.",".a.a."]:v.folha?["...aa","..aaa",".aaa.","aaa..","a...."]:null;
+    if(em)em.forEach((l,j)=>[...l].forEach((ch,i)=>{if(ch==="a")o[(cx-3+i)+","+(11+j)]=j<2?cl(v.forro,.3):v.forro}));
+    return o}
+  const gu=v.guilda||"min",{mm,MS}=refDe(gu),tras={};let fr={};
+  if(v.cat==="aura"){aura(v,MS,mm,tras);const o={...tras};for(const k in mm)o[k]="#241a30";return o}
+  if(v.cat==="capa")fr=capa(v,MS,mm,tras).frente;
+  else if(v.cat==="arma"){const o0={...tras,...arma(v,MS,mm,tras,gu).frente};let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k in o0){const [x,y]=k.split(",").map(Number);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,R=Math.ceil(Math.hypot(x1-x0,y1-y0)/2)+2,o={},c=Math.SQRT1_2;
+    for(let v2=-R;v2<=R;v2++)for(let u=-R;u<=R;u++){const sx=Math.round(cx+(u*c+v2*c)),sy=Math.round(cy+(-u*c+v2*c));const col=o0[sx+","+sy];if(col)o[u+","+v2]=col}
+    return o}
+  else if(v.cat==="cabeca")fr=cabeca(v,MS,mm,{...mm}).frente;
+  else if(v.cat==="pet")fr=pet(v,MS,mm,{...mm}).frente;
+  return {...tras,...fr}}
+const _icV=new Map();
+function iconeVis(id,tam=28){const v=V(id);if(!v)return "";let s=_icV.get(id);
+  if(!s){const o=pixVis(v);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k in o){const [x,y]=k.split(",").map(Number);if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+    const w=x1-x0+1,h=y1-y0+1,L=Math.max(w,h)+2,ox=x0-Math.floor((L-w)/2),oy=y0-Math.floor((L-h)/2);let r="";
+    for(let y=y0;y<=y1;y++){let x=x0;while(x<=x1){const c=o[x+","+y];if(!c){x++;continue}let e=x+1;while(e<=x1&&o[e+","+y]===c)e++;r+=`<rect x="${x-ox}" y="${y-oy}" width="${e-x+.04}" height="1.04" fill="${c}"/>`;x=e}}
+    s=`viewBox="0 0 ${L} ${L}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;_icV.set(id,s)}
+  return `<svg width="${tam}" height="${tam}" ${s}`}
+window.iconeVis=iconeVis;
+// todo lugar que desenha item usa SFX.icone(it.ic): o visual ganha a chave "vis:ID"
+{const ic0=SFX.icone;SFX.icone=function(n,t,c){const s=String(n||"");if(s.startsWith("vis:")&&V(s.slice(4)))return iconeVis(s.slice(4),t||28);return ic0.call(this,n,t,c)};
+ for(const f of ["pequena","media","grande","sobria"]){const o=SFX[f];if(typeof o==="function")SFX[f]=function(p,...r){if(p&&String(p.ico||"").startsWith("vis:"))p={...p,ico:"estrela"};return o.call(this,p,...r)}}
+ const fixIc=()=>ITENS.forEach(i=>{if(V(i.id))i.ic="vis:"+i.id});
+ for(const m of ["push","splice","unshift"]){const o=ITENS[m];ITENS[m]=function(...a){const r=o.apply(this,a);fixIc();return r}}
+ window.__fixIcVis=fixIc}
 // estado inicial da prévia: herói com capa, aura e mascote
 if(!ON)A.vis=A.vis||{capa:"CAPA_FONTE",aura:"AURA_OURO",pet:"PET_TOUPEIRA"};
 let VCAT="capa",VIS_OCUP=false;
 const RARc=r=>SFX.RAR[r]||"#bba99a";
 // os visuais entram na lista de itens do app (o motor tem os mesmos ids, tipo VISUAL)
 VIS.forEach(v=>{if(!ITEM(v.id))ITENS.push({id:v.id,nome:v.nome,tipo:"visual",rar:v.rar,ic:v.cat==="cabeca"?"coroa":v.cat==="capa"?"bandeira":"estrela",ef:`Visual: ${(CATS.find(c=>c[0]===v.cat)||[0,""])[1].toLowerCase()}. Não vence e não tem poder.`,conf:"-",val:null,como:v.como})});
+__fixIcVis();
 const ehVisual=id=>{const it=ITEM(id);return !!(V(id)||(it&&it.tipo==="visual"))};
 const temVis=id=>ON?INV.some(x=>x.id===id):VIS_TEM.has(id);
 const visDoInv=()=>{const o={};INV.forEach(x=>{const v=V(x.id);if(v&&x.eq)o[v.cat]=v.id});return o};
