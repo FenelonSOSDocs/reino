@@ -2586,7 +2586,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="evlForm"){e.preventDefa
 // ===== Pesagem dos receptáculos (v0.16): o Mestre pesa e paga na hora; a bolsa de cotações é do Chanceler e da Regente =====
 let PES_CONF=null,PES_TARA="",PES=null,PES_SUB="pesar",PES_SEL=null,PES_FIL="todos",PES_GU=null,PES_OCUP=false,PES_BR="",PES_CF=null,MINHAS_PES=null;
 let RITMO_OP=null;
-const MAT_NOME={GRAMPO:"Grampos",MICANGA_CRONOMINAS:"Miçangas dos Guardiões",MICANGA_ELFOS:"Miçangas das Sentinelas",MICANGA_AZUL:"Miçangas azuis",MICANGA_VERDE:"Miçangas verdes"};
+const MAT_NOME={GRAMPO:"Grampos",MICANGA_CRONOMINAS:"Cristais dos Guardiões",MICANGA_ELFOS:"Cristais das Sentinelas",MICANGA_AZUL:"Cristais azuis",MICANGA_VERDE:"Cristais verdes"};
 const MAT_COR={GRAMPO:["#9aa4b0","#d8e0ea","#e8eef6"],MICANGA_CRONOMINAS:["#3f6fc8","#a066e0","#c8dcff"],MICANGA_ELFOS:["#3f9a54","#e8c040","#d0f4c8"],MICANGA_AZUL:["#3f6fc8","#7fa8f0","#c8dcff"],MICANGA_VERDE:["#3f9a54","#7fd08a","#d0f4c8"]};
 const gcf=n=>(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const pesaPode=()=>papel!=="op";
@@ -2597,8 +2597,8 @@ const diasDesde=iso=>-diasAte(String(iso||"").slice(0,10));
 // ---- dados da prévia (sem servidor) ----
 function PES_DEMO(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
   const cot=[{material:"GRAMPO",nome:"Grampos",guilda:"GRAMPOMINAS",gc_por_g:1,ritmo_dias:3,media_g:290,serie:[0.9,0.9,0.95,0.95,1,1,1,1]},
-    {material:"MICANGA_AZUL",nome:"Miçangas azuis",guilda:"CRONOMINAS",gc_por_g:1,ritmo_dias:7,media_g:420,serie:[1,1,1,1,1,1,1,1]},
-    {material:"MICANGA_VERDE",nome:"Miçangas verdes",guilda:"ELFOS",gc_por_g:1,ritmo_dias:7,media_g:380,serie:[1,1,1,1,1,1,1,1]}];
+    {material:"MICANGA_AZUL",nome:"Cristais azuis",guilda:"CRONOMINAS",gc_por_g:1,ritmo_dias:7,media_g:420,serie:[1,1,1,1,1,1,1,1]},
+    {material:"MICANGA_VERDE",nome:"Cristais verdes",guilda:"ELFOS",gc_por_g:1,ritmo_dias:7,media_g:380,serie:[1,1,1,1,1,1,1,1]}];
   const nomes={GRAMPOMINAS:[["Ana","f"],["Bruno","m"],["Caio","m"],["Duda","f"],["Elis","f"],["Fábio","m"]],CRONOMINAS:[["Gabi","f"],["Hugo","m"],["Íris","f"],["Júlio","m"]],ELFOS:[["Kátia","f"],["Léo","m"],["Mara","f"]]};
   const recs=[];let n=11;
   Object.entries(nomes).forEach(([gu,ls])=>{const c=cot.find(x=>x.guilda===gu);ls.forEach(([nm,sx],i)=>{const dd=[2,1,3,4,0,2][i%6];
@@ -2629,7 +2629,7 @@ const rostoRec=r=>{const g=GU_MAP[r.guilda]||"min",a=r.avatar&&r.avatar.guilda?{
 function telaPesagem(){const cab=`<h2 style="margin-top:4px">${icone("moeda",OUROc,20)} Pesagem <small>${papel==="sup"?"da sua guilda":papel==="coo"?"das suas guildas":"do reino"}</small></h2>`;
   if(!PES){carregarPes().then(()=>{if(aba==="pesa")telaLider()});return cab+`<div class="caixa sub">Carregando os receptáculos…</div>`}
   if(PES.erro)return cab+`<div class="caixa sub">${PES.erro}</div>`;
-  const subs=[["pesar","Pesar e pagar"],...(micVisivel()?[["mic","Miçangas do turno"]]:[]),["bolsa","Bolsa de valores"],...(bolsaEdita()?[["micfg","Definição das miçangas"]]:[])];if(!subs.some(s=>s[0]===PES_SUB))PES_SUB="pesar";
+  const subs=[["pesar","Pesar e pagar"],...(micVisivel()?[["mic","Cristais do turno"]]:[]),["bolsa","Bolsa de valores"],...(bolsaEdita()?[["micfg","Definição dos cristais"]]:[])];if(!subs.some(s=>s[0]===PES_SUB))PES_SUB="pesar";
   const abas=`<div class="abinhas" role="tablist">${subs.map(([k,t])=>`<button role="tab" data-pessub="${k}" aria-selected="${PES_SUB===k}">${t}</button>`).join("")}</div>`;
   return cab+abas+(PES_SUB==="bolsa"?telaBolsa():PES_SUB==="mic"?telaMic():PES_SUB==="micfg"?telaMicCfg():telaPesar())}
 
@@ -2637,7 +2637,7 @@ function telaPesar(){const gus=[...new Set(PES.recs.map(r=>r.guilda))];if(PES_GU
   const recs=PES.recs.filter(r=>r.guilda===gu),hoje=PES.recs.flatMap(r=>r.hoje||[]).filter(p=>!p.cancelada);
   const c=cotDe((recs[0]||{}).material||"GRAMPO");
   const lista=recs.filter(r=>{const e=encheDe(r),pg=(r.hoje||[]).some(p=>!p.cancelada);return PES_FIL==="todos"||(PES_FIL==="cheios"?!pg&&(e==null||e>=80):pg)}).sort((a,b)=>(encheDe(b)??999)-(encheDe(a)??999));
-  const an=(papel!=="sup"&&PES_ANALISE.length)?`<h3 class="h3">Em análise <small>${PES_ANALISE.length}</small></h3>${PES_ANALISE.map(a=>`<div class="caixa item"><div class="meio"><b>${a.nome}</b><div class="sub">${dataCurta(a.data)} · líquido ${fmt(+a.liquido)} g, esperado ${fmt(+a.esperado_g)} g pelas miçangas pagas</div><div class="sub">Excesso de ${fmt(+a.excesso_g)} g = ${fmt(+a.gc_extra)} GC a mais. O esperado já foi pago.</div></div><div class="acao"><button class="btn ok" data-pesanal="${a.id}|1">Pagar</button><button class="btn neutro" data-pesanal="${a.id}|0">Não pagar</button></div></div>`).join("")}`:"";
+  const an=(papel!=="sup"&&PES_ANALISE.length)?`<h3 class="h3">Em análise <small>${PES_ANALISE.length}</small></h3>${PES_ANALISE.map(a=>`<div class="caixa item"><div class="meio"><b>${a.nome}</b><div class="sub">${dataCurta(a.data)} · líquido ${fmt(+a.liquido)} g, esperado ${fmt(+a.esperado_g)} g pelos cristais pagos</div><div class="sub">Excesso de ${fmt(+a.excesso_g)} g = ${fmt(+a.gc_extra)} GC a mais. O esperado já foi pago.</div></div><div class="acao"><button class="btn ok" data-pesanal="${a.id}|1">Pagar</button><button class="btn neutro" data-pesanal="${a.id}|0">Não pagar</button></div></div>`).join("")}`:"";
   return an+`<div class="grade3"><div class="caixa kpi"><span class="num">${hoje.length}</span><span class="rot">pesados hoje</span></div><div class="caixa kpi"><span class="num">${fmt(hoje.reduce((s,p)=>s+(+p.liquido||0),0))}</span><span class="rot">gramas hoje</span></div><div class="caixa kpi"><span class="num">${fmt(hoje.reduce((s,p)=>s+(+p.gc||0),0))}</span><span class="rot">GC pagos hoje</span></div></div>
   ${gus.length>1?`<div class="op" style="margin-bottom:8px">${gus.map(g=>`<button type="button" data-pesgu="${g}" aria-pressed="${g===gu}">${GU_NOME[g]||g}</button>`).join("")}</div>`:""}
   <div class="caixa linha" style="gap:8px"><span class="sub">Cotação de hoje · ${matNome(c)}</span><b style="color:#ffe08a;font-size:18px">${gcf(c.gc_por_g)} GC por grama</b></div>
@@ -2657,7 +2657,7 @@ function fichaPes(){const r=PES.recs.find(x=>x.jogador===PES_SEL);if(!r)return "
    <div class="balanca"><input class="inp" id="pTara" type="number" inputmode="numeric" min="1" placeholder="0" value="${PES_TARA}"><span style="font-size:20px">g</span></div>
    <div class="sub" style="margin-top:6px">Material: ${matNome(cotDe(r.material))}</div>
    <button class="btn ok larga" data-pescad="${r.jogador}" style="margin-top:8px" ${PES_OCUP?"disabled":""}>${PES_OCUP?"Salvando…":"Cadastrar receptáculo"}</button></div>`;const k=contaPes(r),pg=(r.hoje||[]).filter(p=>!p.cancelada);
-  return `<div class="caixa ficha" style="margin-top:10px"><div class="topo2"><div class="rosto">${rostoRec(r)}</div><div style="min-width:0"><b style="font-size:17px">${r.nome}</b><div class="sub">Receptáculo ${r.id} · ${matNome(k.c)} · tara ${fmt(r.tara)} g</div><div class="sub">${r.ultima?`Última pesagem ${dataCurta(r.ultima.data)}: ${fmt(r.ultima.liquido)} g`:"Primeira pesagem"}</div>${+r.esperado_g?`<div class="sub">Esperado pelas miçangas pagas: ${fmt(+r.esperado_g)} g. Acima de 110%, o excesso vai para análise.</div>`:""}</div></div>
+  return `<div class="caixa ficha" style="margin-top:10px"><div class="topo2"><div class="rosto">${rostoRec(r)}</div><div style="min-width:0"><b style="font-size:17px">${r.nome}</b><div class="sub">Receptáculo ${r.id} · ${matNome(k.c)} · tara ${fmt(r.tara)} g</div><div class="sub">${r.ultima?`Última pesagem ${dataCurta(r.ultima.data)}: ${fmt(r.ultima.liquido)} g`:"Primeira pesagem"}</div>${+r.esperado_g?`<div class="sub">Esperado pelos cristais pagos: ${fmt(+r.esperado_g)} g. Acima de 110%, o excesso vai para análise.</div>`:""}</div></div>
    ${pg.map(p=>`<div class="pagohj"><span>Pago hoje: ${fmt(p.liquido)} g · <b>+${fmt(p.gc)} GC</b></span>${p.minha?`<button class="btn neutro" data-pescanc="${p.id}">Desfazer</button>`:""}</div>`).join("")}
    ${r.comecou===false?`<div class="falta" style="margin-top:10px">${r.nome.split(" ")[0]} ainda não entrou no app. O jogo começa no primeiro login com avatar. Até lá, não dá para pagar. O receptáculo pode ficar cadastrado.</div></div>`:`
    <label class="rot" for="pBruto" style="display:block;margin-top:10px">Peso na balança, com o receptáculo</label>
@@ -2750,13 +2750,13 @@ document.addEventListener("input",e=>{if(e.target.id==="pBruto"){PES_BR=e.target
 document.addEventListener("change",e=>{if(e.target.id==="cMat"&&PES_CF){lerCot();PES_CF.val="";telaLider()}});
 document.addEventListener("submit",e=>{if(e.target.id==="fCot"){e.preventDefault();salvarCot()}});
 
-// ===== Miçangas do turno (Guardiões e Sentinelas): o app calcula pela produção, o Mestre só entrega =====
+// ===== Cristais do turno (Guardiões e Sentinelas): o app calcula pela produção, o Mestre só entrega =====
 // Regra (Fenelon, 27/11): proporcional à meta, arredonda para baixo; bônus em rampa de rampa% a 100% (1x a mult), excedente paga normal.
 let PES_ANALISE=[],MIC_AMANHA=null,MIC_PODE=null,MIC=null,MIC_GU=null,MIC_OCUP=false,MIC_CFG=null,MIC_CFG_MSG="",MIC_OP=null;
 const MIC_ET0={SEGREGACAO:{guilda:"CRONOMINAS",nome:"Segregação",un:"caixas",u:"cx",cor:"#4a86e8",nome_cor:"azul",meta:25},
-  INVENTARIO_CADASTRO:{guilda:"CRONOMINAS",nome:"Cadastro",un:"documentos",u:"doc",cor:"#a066e0",nome_cor:"roxa",meta:15},
+  INVENTARIO_CADASTRO:{guilda:"CRONOMINAS",nome:"Cadastro",un:"documentos",u:"doc",cor:"#a066e0",nome_cor:"roxo",meta:15},
   CONTROLE_QUALIDADE:{guilda:"ELFOS",nome:"Controle de qualidade",un:"imagens",u:"img",cor:"#4cb060",nome_cor:"verde",meta:150},
-  CONFERENCIA:{guilda:"ELFOS",nome:"Conferência",un:"caixas",u:"cx",cor:"#e8c040",nome_cor:"amarela",meta:22}};
+  CONFERENCIA:{guilda:"ELFOS",nome:"Conferência",un:"caixas",u:"cx",cor:"#e8c040",nome_cor:"amarelo",meta:22}};
 let MIC_ET=JSON.parse(JSON.stringify(MIC_ET0));Object.values(MIC_ET).forEach(e=>Object.assign(e,{por_meta:20,rampa:80,mult:2,desde:"2026-12-01"}));
 const MIC_GUS=["CRONOMINAS","ELFOS"];
 const micGuDoPapel=()=>{if(ON)return null;if(papel==="sup"){const g=Object.keys(GU_MAP).find(k=>GU_MAP[k]===A.guilda);return [MIC_GUS.includes(g)?g:"CRONOMINAS"]}return papel==="coo"?["CRONOMINAS"]:MIC_GUS};
@@ -2765,7 +2765,7 @@ const micVisivel=()=>papel!=="op"&&(!ON||papel!=="sup"||!!(MIC&&MIC.jogadores&&M
 const clarear=(h,a)=>{const n=parseInt(String(h).slice(1),16)||0,f=c=>Math.max(0,Math.min(255,Math.round(c+(a>0?(255-c)*a:c*a))));return "#"+[n>>16,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,"0")).join("")};
 function micSvg(et,s=14){const e=MIC_ET[et]||{cor:"#999"},c=e.cor,l=clarear(c,.6),d=clarear(c,-.4);return `<svg class="mic" style="width:${s}px;height:${s}px" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="3" height="7" fill="${d}"/><rect x="0" y="2" width="7" height="3" fill="${d}"/><rect x="1" y="1" width="5" height="5" fill="${d}"/><rect x="1" y="2" width="5" height="3" fill="${c}"/><rect x="2" y="1" width="3" height="5" fill="${c}"/><rect x="2" y="2" width="1" height="1" fill="${l}"/><rect x="3" y="3" width="1" height="1" fill="#120e18"/></svg>`}
 function copoSvg(et){const c=(MIC_ET[et]||{cor:"#999"}).cor,l=clarear(c,.6);return `<svg class="copo" viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="10" height="1" fill="#d8e0ea"/><rect x="1" y="2" width="1" height="10" fill="#9aa4b0"/><rect x="8" y="2" width="1" height="10" fill="#9aa4b0"/><rect x="1" y="11" width="8" height="1" fill="#9aa4b0"/><rect x="2" y="4" width="6" height="7" fill="${c}"/><rect x="2" y="4" width="6" height="1" fill="${l}"/><rect x="3" y="6" width="1" height="1" fill="${l}"/><rect x="6" y="8" width="1" height="1" fill="${l}"/></svg>`}
-const copinhos=(et,n)=>{const c=Math.floor(n/10),a=n%10;return {html:copoSvg(et).repeat(Math.min(c,8))+(c>8?`<small>+${c-8}</small>`:"")+micSvg(et,12).repeat(a),txt:c?`${c} ${c===1?"copinho":"copinhos"} de 10${a?` + ${a} ${a===1?"avulsa":"avulsas"}`:""}`:`${a} ${a===1?"avulsa":"avulsas"}`}};
+let copinhos=(et,n)=>{const c=Math.floor(n/10),a=n%10;return {html:copoSvg(et).repeat(Math.min(c,8))+(c>8?`<small>+${c-8}</small>`:"")+micSvg(et,12).repeat(a),txt:c?`${c} ${c===1?"copinho":"copinhos"} de 10${a?` + ${a} ${a===1?"avulsa":"avulsas"}`:""}`:`${a} ${a===1?"avulsa":"avulsas"}`}};
 const micMult=(et,F)=>{const e=MIC_ET[et];return F>=1?e.mult:F*100<=e.rampa?1:1+(e.mult-1)*(F*100-e.rampa)/(100-e.rampa)};
 const micPaga=(et,f)=>{const e=MIC_ET[et];return Math.floor(e.por_meta*f+(micMult(et,f)-1)*e.por_meta*Math.min(f,1)+1e-9)};
 const xTxt=m=>"x"+(Math.round(m*10)/10).toLocaleString("pt-BR");
@@ -2786,20 +2786,20 @@ async function carregarMic(){if(!ON){MIC=MIC_DEMO(micGuDoPapel());return}
   catch(e){MIC={erro:e.message}}}
 const rostoMic=j=>{const g=GU_MAP[j.guilda]||"gua",a=j.avatar&&j.avatar.guilda?{...j.avatar,guilda:g}:{guilda:g,etapa:j.etapa||0,...PADRAO[g][j.sexo||"m"]};return rosto(a)};
 
-function telaMic(){if(!MIC){carregarMic().then(()=>{if(aba==="pesa"&&PES_SUB==="mic")telaLider()});return `<div class="caixa sub">Calculando as miçangas do turno…</div>`}
+function telaMic(){if(!MIC){carregarMic().then(()=>{if(aba==="pesa"&&PES_SUB==="mic")telaLider()});return `<div class="caixa sub">Calculando os cristais do turno…</div>`}
   if(MIC.erro)return `<div class="caixa sub">${MIC.erro}</div>`;
-  const gus=[...new Set(MIC.jogadores.map(j=>j.guilda))];if(!gus.length)return `<div class="caixa sub">Nenhuma etapa com miçangas no seu alcance. As miçangas são dos Guardiões do Tempo e das Sentinelas.</div>`;
+  const gus=[...new Set(MIC.jogadores.map(j=>j.guilda))];if(!gus.length)return `<div class="caixa sub">Nenhuma etapa com cristais no seu alcance. Os cristais são dos Guardiões do Tempo e das Sentinelas.</div>`;
   if(!gus.includes(MIC_GU))MIC_GU=gus[0];const ets=etsDe(MIC_GU),js=MIC.jogadores.filter(j=>j.guilda===MIC_GU);
   const falta={};ets.forEach(k=>falta[k]=0);js.filter(j=>!j.pago).forEach(j=>{const t=micTotal(j);ets.forEach(k=>falta[k]+=t[k]||0)});const pg=js.filter(j=>j.pago).length;
   return `${gus.length>1?`<div class="op" style="margin-bottom:8px">${gus.map(g=>`<button type="button" data-micgu="${g}" aria-pressed="${g===MIC_GU}">${GU_NOME[g]||g}</button>`).join("")}</div>`:""}
-  <p class="nota" style="margin:0 0 8px">O app calcula tudo pela produção de hoje no AppSheet, cada etapa na sua unidade. Você não confere nada: no fim do turno, separa as miçangas, entrega e marca como pago.</p>
+  <p class="nota" style="margin:0 0 8px">O app calcula tudo pela produção de hoje no AppSheet, cada etapa na sua unidade. Você não confere nada: no fim do turno, separa os cristais, conta um a um, entrega e marca como pago.</p>
   <h3 class="h3">Separe de uma vez <small>só o que falta pagar</small></h3>
-  <div class="mcores">${ets.map(k=>{const cp=copinhos(k,falta[k]);return `<div class="caixa mcor"><span class="t">${micSvg(k,18)}<b>Miçanga ${MIC_ET[k].nome_cor}</b></span><span class="sub">${MIC_ET[k].nome}</span><span class="n">${fmt(falta[k])}</span><div class="cop">${cp.html}</div><span class="sub">${cp.txt}</span></div>`}).join("")}</div>
+  <div class="mcores">${ets.map(k=>{const cp=copinhos(k,falta[k]);return `<div class="caixa mcor"><span class="t">${micSvg(k,18)}<b>Cristal ${MIC_ET[k].nome_cor}</b></span><span class="sub">${MIC_ET[k].nome}</span><span class="n">${fmt(falta[k])}</span><div class="cop">${cp.html}</div><span class="sub">${cp.txt}</span></div>`}).join("")}</div>
   <div class="caixa linha" style="gap:8px"><span class="sub" style="white-space:nowrap">${pg} de ${js.length} pagos</span><div class="barra2" style="flex:1"><span style="width:${js.length?pg/js.length*100:0}%"></span></div></div>
   <details class="caixa regra"><summary>Regra do pagamento</summary>
    <p class="nota">Proporcional à meta, sempre arredondando para baixo. Bônus em rampa: a partir do início da rampa, a parte até a meta sobe de 1x até o multiplicador em 100%. O que passa da meta paga normal. O pendente de ontem não entra no bônus. Quem trabalha em duas etapas soma o % de cada meta.</p>
    <table class="rampa"><tr><th>Etapa</th><th>rampa</th><th>90%</th><th>100%</th><th>150%</th></tr>${ets.map(k=>`<tr><td>${micSvg(k,12)} ${MIC_ET[k].nome}</td><td>${MIC_ET[k].rampa}%</td><td>${micPaga(k,.9)}</td><td>${micPaga(k,1)}</td><td>${micPaga(k,1.5)}</td></tr>`).join("")}</table>
-   <p class="nota" style="margin:0">Quem define esses números é o Chanceler, em “Definição das miçangas”.</p></details>
+   <p class="nota" style="margin:0">Quem define esses números é o Chanceler, em “Definição dos cristais”.</p></details>
   <div class="linha" style="margin:12px 0 8px"><h3 class="h3" style="margin:0">Por pessoa <small>${GU_NOME[MIC_GU]}</small></h3><button class="btn ok" data-micpagar="*" ${pg===js.length||MIC_OCUP?"disabled":""}>${pg===js.length?"Todos pagos":"Pagar todos"}</button></div>
   ${js.map(j=>{const t=micTotal(j),pd=(j.pendente||[]).length;
     return `<div class="caixa mpes ${j.pago?"pago":""}"><div class="rosto">${rostoMic(j)}</div><div class="meio"><b class="nm">${j.nome}</b>
@@ -2819,7 +2819,7 @@ async function micDesfazer(id){const j=MIC.jogadores.find(x=>x.jogador===id);
   if(ON)try{const r=await api("desfazerMicangas",{jogador:id});toast(r.mensagem||"Pagamento desfeito.");await carregarMic();telaLider();return}catch(e){toast(e.message);return}else toast("Pagamento desfeito (prévia).");
   j.pago=null;telaLider()}
 
-// ---- definição das miçangas (Chanceler e Regente) ----
+// ---- definição dos cristais (Chanceler e Regente) ----
 async function carregarMicCfg(){if(!ON){MIC_CFG={historico:MIC_CFG&&MIC_CFG.historico||[{desde:"2026-11-27",texto:"Valores iniciais de estudo: 20 por meta cheia, rampa de 80% a 100%, x2.",quem:"Chanceler"}]};return}
   try{const r=await api("configMicangas");MIC_AMANHA=r.amanha||null;MIC_PODE=r.pode_mudar;const hist=[];
     (r.etapas||[]).forEach(c=>{const v=c.vigente||{};MIC_ET[c.etapa]={...(MIC_ET[c.etapa]||{}),...v,nome:c.nome_etapa||(MIC_ET[c.etapa]||{}).nome,un:c.unidade||(MIC_ET[c.etapa]||{}).un,por_meta:+v.por_meta||20,rampa:+v.rampa,mult:+v.mult||2,peso_g:+v.peso_g||0,desde:MIC_AMANHA||hojeISO(),agendada:c.agendada||null};
@@ -2829,14 +2829,14 @@ function telaMicCfg(){if(!MIC_CFG){carregarMicCfg().then(()=>{if(aba==="pesa"&&P
   if(MIC_CFG.erro)return `<div class="caixa sub">${MIC_CFG.erro}</div>`;
   return `<p class="nota" style="margin:0 0 8px">Só o Chanceler e a Regente mudam. A mudança vale a partir da data escolhida, e o que já foi pago não muda. Os números ainda estão em estudo.</p>
   <form id="micCfgForm" novalidate>${MIC_GUS.map(g=>`<h3 class="h3">${GU_NOME[g]}</h3>`+etsDe(g).map(k=>{const e=MIC_ET[k];return `<div class="caixa mcfg"><div class="t">${micSvg(k,20)}<b>${e.nome}</b><span class="sub">meta em ${e.un}</span></div>
-   <div class="g4"><label>Miçangas por meta cheia<input class="inp" type="number" min="1" data-mcf="${k}|por_meta" value="${e.por_meta}"></label>
+   <div class="g4"><label>Cristais por meta cheia<input class="inp" type="number" min="1" data-mcf="${k}|por_meta" value="${e.por_meta}"></label>
    <label>Início da rampa (%)<input class="inp" type="number" min="0" max="99" step="5" data-mcf="${k}|rampa" value="${e.rampa}"></label>
    <label>Multiplicador na meta<input class="inp" type="number" min="1" max="5" step="0.5" data-mcf="${k}|mult" value="${e.mult}"></label>
-   <label>Cor da miçanga<span class="corl"><input type="color" data-mcf="${k}|cor" value="${e.cor}" aria-label="Cor"><input class="inp" data-mcf="${k}|nome_cor" value="${e.nome_cor}" maxlength="20" aria-label="Nome da cor"></span></label>
-   <label>Peso de 1 miçanga (g)<input class="inp" type="number" min="0" step="0.01" data-mcf="${k}|peso_g" value="${e.peso_g||0}"></label>
+   <label>Cor da cristal<span class="corl"><input type="color" data-mcf="${k}|cor" value="${e.cor}" aria-label="Cor"><input class="inp" data-mcf="${k}|nome_cor" value="${e.nome_cor}" maxlength="20" aria-label="Nome da cor"></span></label>
+   <label>Peso de 1 cristal (g)<input class="inp" type="number" min="0" step="0.01" data-mcf="${k}|peso_g" value="${e.peso_g||0}"></label>
    <label>Vale a partir de<input class="inp" type="date" data-mcf="${k}|desde" value="${e.desde||MIC_AMANHA||hojeISO()}" min="${MIC_AMANHA||hojeISO()}"></label></div>
    ${e.agendada?`<div class="sub" style="color:#ffe08a">Já agendado para ${dataCurta(e.agendada.desde)}: ${e.agendada.por_meta} por meta, rampa ${e.agendada.rampa}%, ${xTxt(+e.agendada.mult)}.</div>`:""}
-   <div class="sub">${+e.peso_g?`A pesagem confere: o esperado é ${String(e.peso_g).replace(".",",")} g por miçanga paga. Acima de 110%, o excesso vai para análise do Conselheiro.`:"Peso em branco: a pesagem não confere as miçangas."}</div><div class="sub">Com isso: 80% dá ${micPaga(k,.8)}, 90% dá ${micPaga(k,.9)}, 100% dá ${micPaga(k,1)} e 150% dá ${micPaga(k,1.5)}.</div></div>`}).join("")).join("")}
+   <div class="sub">${+e.peso_g?`A pesagem confere: o esperado é ${String(e.peso_g).replace(".",",")} g por cristal pago. Acima de 110%, o excesso vai para análise do Conselheiro.`:"Peso em branco: a pesagem não confere os cristais."}</div><div class="sub">Com isso: 80% dá ${micPaga(k,.8)}, 90% dá ${micPaga(k,.9)}, 100% dá ${micPaga(k,1)} e 150% dá ${micPaga(k,1.5)}.</div></div>`}).join("")).join("")}
    <label class="rot" for="micMot" style="display:block;margin-top:6px">Motivo (vai para o histórico e para o aviso)</label><input class="inp" id="micMot" style="width:100%" maxlength="120" placeholder="Ex.: teste de 2 semanas com 25 por meta">
    <button class="btn ok larga" type="submit" style="margin-top:10px" ${MIC_OCUP?"disabled":""}>${MIC_OCUP?"Salvando…":"Salvar definição"}</button><p class="nota" role="status">${MIC_CFG_MSG}</p></form>
   <h3 class="h3">Histórico</h3><div class="caixa">${(MIC_CFG.historico||[]).map(h=>`<div class="lp"><span class="sub">${dataCurta(h.desde)}</span><span>${h.texto||[h.etapa&&(MIC_ET[h.etapa]||{}).nome,h.motivo].filter(Boolean).join(": ")}${h.por_meta?` <span class="sub">(${h.por_meta} por meta, rampa ${h.rampa}%, ${xTxt(+h.mult)}${+h.peso_g?`, ${String(h.peso_g).replace(".",",")} g`:""})</span>`:""}</span><span class="sub">${h.quem||""}</span></div>`).join("")||`<div class="sub">Nenhuma mudança ainda.</div>`}</div>`}
@@ -2847,7 +2847,7 @@ async function salvarMicCfg(){const mot=($("micMot")||{}).value||"";if(!mot.trim
   try{for(const k of (MIC_MUD.size?[...MIC_MUD]:Object.keys(MIC_ET))){const e=MIC_ET[k];await api("salvarConfigMicangas",{etapa:k,por_meta:e.por_meta,rampa:e.rampa,mult:e.mult,peso_g:+e.peso_g||0,cor:e.cor,nome_cor:e.nome_cor,desde:e.desde||MIC_AMANHA||undefined,motivo:mot.trim()})}
     MIC_CFG_MSG="Salvo. Os Mestres e os jogadores das etapas recebem um aviso.";MIC_MUD.clear();MIC_CFG=null;MIC=null}catch(e){MIC_CFG_MSG=e.message}finally{MIC_OCUP=false;if(aba==="pesa")telaLider()}}
 
-// ---- operador: cartão "Miçangas de hoje" no Início ----
+// ---- operador: cartão "Cristais de hoje" no Início ----
 function micOp(){if(ON){const m=SRV&&SRV.micangas;if(!m)return null;(m.cores||[]).forEach(c=>{MIC_ET[c.etapa]={...(MIC_ET[c.etapa]||{}),...c,nome:c.nome_etapa||(MIC_ET[c.etapa]||{}).nome,un:c.unidade||(MIC_ET[c.etapa]||{}).un}});
     const es=m.etapas||[],pk=(es.slice().sort((a,b)=>b.pct-a.pct)[0]||{}).etapa||Object.keys(m.cheio||{})[0],tot={...(m.total||{})};Object.entries(m.pendente||{}).forEach(([k,v])=>tot[k]=(tot[k]||0)+(+v||0));
     const F=(m.pct||0)/100,e=MIC_ET[pk]||{rampa:80,mult:2};return {guilda:SRV.jogador.guilda,etapas:es,pct:m.pct||0,principal:pk,total:tot,pendente:m.pendente||{},cheio:(m.cheio||{})[pk]||Object.values(m.cheio||{}).reduce((s,v)=>s+v,0),falta_pct:m.falta_pct!=null?m.falta_pct:Math.max(0,100-(m.pct||0)),mult:F>=1?(+e.mult||2):F*100>(+e.rampa||80)?1.5:1,semBonus:true}}const g=Object.keys(GU_MAP).find(k=>GU_MAP[k]===A.guilda);if(!MIC_GUS.includes(g))return null;
@@ -2857,12 +2857,12 @@ function micOp(){if(ON){const m=SRV&&SRV.micangas;if(!m)return null;(m.cores||[]
 function micOpHtml(){const m=micOp();if(!m)return "";const g=m.guilda||(SRV&&SRV.jogador&&SRV.jogador.guilda),ets=etsDe(g).filter(k=>(m.total||{})[k]||(m.etapas||[]).some(e=>e.etapa===k)||ets0(g).length<2),pk=m.principal||((m.etapas||[])[0]||{}).etapa||ets[0];
   const bon=(m.etapas||[]).reduce((s,e)=>s+(+e.bonus||0),0),bTxt=m.semBonus?"":` (+${bon})`,bAgora=m.semBonus?"":` (+${bon} agora)`,pend=Object.entries(m.pendente||{}).filter(([,v])=>v>0);
   const msg=m.pct>=100?`Meta batida: a parte até a meta pagou <b>${xTxt(m.mult||2)}</b>${bTxt}. O que passar da meta paga normal.`
-    :(m.mult||1)>1?`Faltam <b>${m.falta_pct}%</b> para <b>${m.cheio} miçangas</b>. Você já está na rampa do bônus${bAgora}.`
-    :`Faltam <b>${m.falta_pct}%</b> para <b>${m.cheio} miçangas</b>. A partir de ${(MIC_ET[pk]||{}).rampa||80}% o bônus já começa a subir.`;
-  return `<h2>${micSvg(pk,18)} Miçangas de hoje <small>previsão</small></h2>
+    :(m.mult||1)>1?`Faltam <b>${m.falta_pct}%</b> para <b>${m.cheio} cristais</b>. Você já está na rampa do bônus${bAgora}.`
+    :`Faltam <b>${m.falta_pct}%</b> para <b>${m.cheio} cristais</b>. A partir de ${(MIC_ET[pk]||{}).rampa||80}% o bônus já começa a subir.`;
+  return `<h2>${micSvg(pk,18)} Cristais de hoje <small>previsão</small></h2>
   <div class="caixa"><div class="sub">${(m.etapas||[]).filter(e=>+e.qtd).map(e=>`${fmt(e.qtd)} de ${fmt(e.meta)} ${MIC_ET[e.etapa].un} em ${MIC_ET[e.etapa].nome}`).join(" · ")||"Nenhuma produção ainda hoje."}</div>
    <div class="barra2" title="% da meta do dia"><span style="width:${Math.min(100,(m.pct||0)/1.5)}%"></span><i style="left:${100/1.5}%"></i></div><div class="sub">${m.pct||0}% da meta do dia</div>
-   <div class="mhoje">${ets.map(k=>`<div class="c"><span class="sub">${micSvg(k,14)} Miçanga ${MIC_ET[k].nome_cor}</span><b>${(m.total||{})[k]||0}</b><span class="sub">${copinhos(k,(m.total||{})[k]||0).txt}</span></div>`).join("")}</div>
+   <div class="mhoje">${ets.map(k=>`<div class="c"><span class="sub">${micSvg(k,14)} Cristal ${MIC_ET[k].nome_cor}</span><b>${(m.total||{})[k]||0}</b><span class="sub">${copinhos(k,(m.total||{})[k]||0).txt}</span></div>`).join("")}</div>
    ${pend.length?`<div class="sub" style="margin-top:6px">Inclui ${pend.map(([k,v])=>`${v} ${micSvg(k,12)}`).join(" + ")} pendentes de ontem.</div>`:""}
    <div class="falta ${m.pct>=100?"ok":""}">${msg}</div>
    ${m.demo?`<div class="op" style="margin-top:8px"><button type="button" data-micmais="1">Simular +1</button><button type="button" data-micmais="10">+10</button></div>`:""}
@@ -3182,4 +3182,626 @@ const _telaInicioBase=telaInicio;telaInicio=function(){_telaInicioBase();const p
 
 if(ON)iniciarOnline();else tudo();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script>
+const LOGO_JOGO="data:image/png;base64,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",SELO_SOS="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAegAAADACAYAAADP2PDjAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjU3N2FiNzYzLWVjNjQtNDlmNi1iZDY1LTMyNDA5MzIxZTAwZAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoOIkdb7iFswEDbjDRMvSOcQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6YWMyNzhiMTctNGQ0OC00ZTg2LWJkYmQtZjVmMWY3MWRmNjllbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaM4d2rw9JFjgBBtNIzV5zpQAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIEBpHmKDL6voSSr2jDE0Z7nMMtu1t8+wpu3zLa15A29+pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2hyer0EN89A4dEjlx0gwQegAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggVztViRrcP5E+W6fcN8Taqi6fD9jWKBk2DG6UY7gn0PpkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo1NzdhYjc2My1lYzY0LTQ5ZjYtYmQ2NS0zMjQwOTMyMWUwMGQvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDozNWM1ODg4Yy1lY2M5LTQ2YjItOTZhNC0zNmY4NWI1OGM3MGNyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggQGkeYoMvq+hJKvaMMTRnucwy27W3z7Cm7fMtrXkDb36iY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIEwEfZxNg9KAOaIUDCuvXaDTiSyN0RYVb9psZe3yWdfRomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIFvMmI734vNkQLzN1G7mMQjIzMWONzs7R1Z1NYR6f8uidGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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";
+// ===== Revisão 01/12: itens visuais, erros, eventos, confirmação de compra, cristais, estandartes, hierarquia =====
+(function(){
+const css=`
+.novo-tag{font-size:10px;padding:1px 4px;border:2px solid #a07a30;color:#ffe08a;font-family:system-ui,sans-serif;margin-left:6px;vertical-align:middle}
+.mais-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mais-g button{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:3px solid var(--bd);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:76px}
+.mais-g button[aria-current=page]{border-color:#a07a30;background:#3a2e1a}
+.mais-g em{font-style:normal;font-size:10px;color:var(--mu);font-family:system-ui,sans-serif}
+.escada{display:flex;gap:4px;margin:6px 0 12px}
+.escada span{flex:1;text-align:center;font-size:11px;padding:4px 2px;border:2px solid var(--bd);color:var(--mu);font-family:system-ui,sans-serif;background:#241c2e}
+.escada span.eu{border-color:#a07a30;color:#ffe08a;background:#3a2e1a}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.slot{font:inherit;color:var(--tx);background:#241c2e;border:3px dashed var(--bd);padding:6px 4px;text-align:center;font-size:12px;cursor:pointer;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.slot.on{border-style:solid}
+.slot em{font-style:normal;font-size:10px;color:var(--mu);font-family:system-ui,sans-serif}
+.visg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vis{font:inherit;color:var(--tx);background:var(--card);border:3px solid var(--bd);padding:6px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:12px;line-height:1.15;position:relative}
+.vis .mini{width:100%;aspect-ratio:114/140;background:#000;border:2px solid #0e0b12;overflow:hidden}
+.vis .mini svg{width:100%;height:100%;display:block}
+.vis small{font-size:10px;font-family:system-ui,sans-serif}
+.vis.eq::after{content:"EQUIPADO";position:absolute;top:4px;left:4px;background:#3e6a34;color:#e6f6d8;font-size:9px;padding:1px 4px;border:2px solid #6aa05a;font-family:system-ui,sans-serif}
+.vis.lock{opacity:.5}
+.cats{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.cats button{font:inherit;font-size:13px;padding:6px 10px;border:3px solid var(--bd2);background:#241c2e;color:var(--mu);cursor:pointer;white-space:nowrap;min-height:38px}
+.cats button[aria-pressed=true]{background:var(--au);color:#2a1a10;border-color:#fff0b0}
+.conf-c{display:flex;gap:12px;align-items:center}
+.conf-t{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:14px;margin:10px 0}
+.conf-t td{padding:6px 2px;border-bottom:2px solid var(--bd)}
+.conf-t td:last-child{text-align:right;font-weight:700}
+.conf-t tr.tot td{border-bottom:0;color:#ffe08a;font-size:16px}
+.botoes{display:flex;gap:8px}.botoes .btn{flex:1}
+.evf .campo{margin-bottom:12px}
+.evf label,.evf .lb{display:block;font-size:13px;color:var(--mu);font-family:system-ui,sans-serif;margin-bottom:4px}
+.evf .inp2,.inp2{font:inherit;font-size:15px;width:100%;padding:8px;background:#141019;color:var(--tx);border:3px solid var(--bd2)}
+.sist{background:#1e1828;border:2px solid var(--bd);padding:8px;font-family:system-ui,sans-serif;font-size:13px;margin-top:6px}
+.sist div{display:flex;justify-content:space-between;gap:8px}.sist div+div{margin-top:3px}
+.sist b{color:var(--tx)}
+.grav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grav button{font:inherit;font-size:14px;padding:8px 4px;border:3px solid var(--bd2);background:#241c2e;color:var(--mu);cursor:pointer;min-height:56px;line-height:1.1}
+.grav button small{display:block;font-size:10px;font-family:system-ui,sans-serif;margin-top:2px}
+.grav button[aria-pressed=true][data-g=l]{background:#4a5a2a;color:#eaffc0;border-color:#9ac060}
+.grav button[aria-pressed=true][data-g=m]{background:#6a4a1a;color:#ffe0a0;border-color:#d09a40}
+.grav button[aria-pressed=true][data-g=g]{background:#6a2424;color:#ffd0c8;border-color:#d06050}
+.sug{font-size:10px;color:#ffe08a;font-family:system-ui,sans-serif}
+.res-e{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.res-e .caixa{margin:0}
+.passos{display:flex;gap:3px;margin:4px 0 12px}
+.passos span{flex:1;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--bd);background:#241c2e;color:var(--mu);font-family:system-ui,sans-serif}
+.passos span.ok{background:#2e4a28;border-color:#6aa05a;color:#d8f6c8}
+.passos span.eu{background:var(--au);border-color:#fff0b0;color:#2a1a10;font-weight:800}
+.ciclo .gu{display:flex;gap:10px;align-items:center}
+.ciclo .gu+.gu{margin-top:10px;padding-top:10px;border-top:2px dashed var(--bd)}
+.ciclo .gu .meio{flex:1;min-width:0}
+.semana{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:start;font-family:system-ui,sans-serif;font-size:13px}
+.semana+.semana{margin-top:8px;padding-top:8px;border-top:2px solid var(--bd)}
+.semana b{font-family:"Pixelify Sans",monospace;color:var(--au);font-size:14px}
+.chipe{display:inline-block;font-size:11px;padding:1px 5px;border:2px solid var(--bd2);margin:2px 3px 0 0;color:var(--tx)}
+.chipe.rel{border-color:#d09a40;color:#ffe0a0}.chipe.sem{border-color:#6aa05a;color:#d8f6c8}.chipe.esp{border-color:#a860f0;color:#e8d0ff}
+.est-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.est{background:var(--card);border:3px solid var(--bd);padding:6px 4px 8px;text-align:center;font-size:12px;line-height:1.15;cursor:pointer;font:inherit;color:var(--tx)}
+.est svg{width:56px;height:56px;display:block;margin:0 auto 4px}
+.est em{display:block;font-style:normal;font-size:10px;color:var(--mu);font-family:system-ui,sans-serif;margin-top:2px}
+.est.off{opacity:.45}
+.xpt{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:13px;margin:8px 0}
+.xpt th,.xpt td{padding:5px 3px;border-bottom:2px solid var(--bd);text-align:right}
+.xpt th:first-child,.xpt td:first-child{text-align:left}
+.xpt th{color:var(--mu);font-weight:600}
+.xpt td.r{color:#ffe08a}
+.cris{display:flex;flex-wrap:wrap;gap:1px;margin:4px 0}
+.rev-bar{position:sticky;top:0}
+`;
+const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+
+// ---------- desenho de sprites com contorno e sombra automáticos ----------
+const esc=(h,t)=>{const p=h.match(/\w\w/g).map(x=>parseInt(x,16));return "#"+p.map(v=>Math.max(0,Math.min(255,Math.round(t>0?v+(255-v)*t:v*(1+t))))).join("").padStart?p.map(v=>Math.max(0,Math.min(255,Math.round(t>0?v+(255-v)*t:v*(1+t)))).toString(16).padStart(2,"0")).join(""):""};
+const cl=(h,t)=>"#"+h.slice(1).match(/\w\w/g).map(x=>parseInt(x,16)).map(v=>Math.max(0,Math.min(255,Math.round(t>0?v+(255-v)*t:v*(1+t)))).toString(16).padStart(2,"0")).join("");
+// forma -> pixels sombreados (luz em cima à esquerda) + contorno
+function sombrear(pts,base,out,cont){ // pts: Set "x,y"
+  const tem=(x,y)=>pts.has(x+","+y);
+  for(const k of pts){const [x,y]=k.split(",").map(Number);
+    let c=base;
+    if(!tem(x,y-1)||!tem(x-1,y))c=cl(base,.35);
+    else if(!tem(x,y+1)||!tem(x+1,y))c=cl(base,-.28);
+    else if(!tem(x+1,y+2)||!tem(x+2,y+1))c=cl(base,-.12);
+    out[k]=c;}
+  if(cont)for(const k of pts){const [x,y]=k.split(",").map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const n=(x+dx)+","+(y+dy);if(!pts.has(n)&&!out[n])out[n]=cont})}
+}
+function forma(fn,x0,y0,x1,y1){const s=new Set();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(fn(x,y))s.add(x+","+y);return s}
+const elip=(cx,cy,rx,ry)=>(x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+
+// ---------- catálogo de visuais ----------
+const VIS=[
+ {id:"CAPA_FONTE",cat:"capa",nome:"Capa da Fonte",rar:"Épica",cor:"#2a4aa8",forro:"#e8b04a",estrela:1,como:"Baú da Sorte ou prêmio de evento"},
+ {id:"CAPA_BRASA",cat:"capa",nome:"Capa de Brasas",rar:"Rara",cor:"#a8322a",forro:"#f0c040",como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"CAPA_FLORESTA",cat:"capa",nome:"Manto da Floresta",rar:"Incomum",cor:"#2e7a4a",forro:"#a8f0c8",folha:1,como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"AURA_OURO",cat:"aura",nome:"Aura Dourada",rar:"Rara",cores:["#fff6c0","#f0c040","#a8742a"],como:"Conquista de ouro"},
+ {id:"AURA_NEVOA",cat:"aura",nome:"Aura da Névoa Vencida",rar:"Épica",cores:["#e0fbff","#5ad0f0","#2a6aa8"],como:"30 dias sem erro grave"},
+ {id:"AURA_FONTE",cat:"aura",nome:"Aura da Grande Fonte",rar:"Lendária",cores:["#fbeaff","#c080ff","#6a3ab0"],arco:1,como:"Não se compra: Festival do Reino"},
+ {id:"COROA_CRISTAL",cat:"cabeca",nome:"Coroa de Cristal",rar:"Lendária",tipo:"coroa",cores:["#fff2a0","#f0c040","#9a6a1a"],gema:"#7ae0ff",como:"Não se compra: Destaque do mês"},
+ {id:"TIARA_PRATA",cat:"cabeca",nome:"Tiara de Prata",rar:"Rara",tipo:"tiara",cores:["#ffffff","#cad2de","#6a7488"],gema:"#5cc08c",como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"CHAPEU_ESTRELAS",cat:"cabeca",nome:"Chapéu Estrelado",rar:"Épica",tipo:"chapeu",cores:["#6a5ad8","#3a2a98","#1e1450"],gema:"#fff0a0",como:"Baú da Sorte"},
+ {id:"ARMA_MARTELO",cat:"arma",nome:"Martelo Rúnico",rar:"Épica",tipo:"martelo",guilda:"min",como:"Livro da Mina, grau ouro"},
+ {id:"ARMA_CAJADO",cat:"arma",nome:"Cajado das Eras",rar:"Épica",tipo:"cajado",guilda:"gua",como:"Crônicas do Tempo, grau ouro"},
+ {id:"ARMA_ARCO",cat:"arma",nome:"Arco de Prata",rar:"Épica",tipo:"arco",guilda:"elf",como:"Cânticos da Floresta, grau ouro"},
+ {id:"PET_TOUPEIRA",cat:"pet",nome:"Toupeira Mineira",rar:"Rara",tipo:"toupeira",como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"PET_CORUJA",cat:"pet",nome:"Corujinha do Tempo",rar:"Rara",tipo:"coruja",como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"PET_RAPOSA",cat:"pet",nome:"Raposa de Prata",rar:"Épica",tipo:"raposa",como:"Baú da Sorte"},
+ {id:"PET_DRAGAO",cat:"pet",nome:"Dragãozinho de Cristal",rar:"Lendária",tipo:"dragao",como:"Não se compra: 1 ano no reino"},
+ {id:"MOLD_OURO",cat:"moldura",nome:"Moldura de Ouro",rar:"Rara",cores:["#fff2a0","#f0c040","#9a6a1a","#4a2e0c"],gema:"#e05a6a",como:"Prêmio de evento ou Baú da Sorte"},
+ {id:"MOLD_RUNICA",cat:"moldura",nome:"Moldura Rúnica",rar:"Épica",cores:["#e0fbff","#7ad0f0","#2a6aa8","#10284a"],gema:"#c080ff",runas:1,como:"Baú da Sorte"},
+];
+const CATS=[["capa","Capas"],["aura","Auras"],["cabeca","Coroas e chapéus"],["arma","Armas de ofício"],["pet","Mascotes"],["moldura","Molduras"]];
+window.VIS=VIS;window.VIS_CATS=CATS;
+const V=id=>VIS.find(v=>v.id===id);
+// o que o jogador da prévia tem
+window.VIS_TEM=new Set(["CAPA_FONTE","CAPA_BRASA","CAPA_FLORESTA","AURA_OURO","AURA_NEVOA","TIARA_PRATA","CHAPEU_ESTRELAS","ARMA_MARTELO","ARMA_CAJADO","ARMA_ARCO","PET_TOUPEIRA","PET_CORUJA","PET_RAPOSA","MOLD_OURO","MOLD_RUNICA","AURA_FONTE","COROA_CRISTAL","PET_DRAGAO"]);
+
+// ---------- medidas do boneco ----------
+function medidas(m){let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,sx=0,n=0;for(const k in m){const [x,y]=k.split(",").map(Number);if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;if(y>40&&y<95){sx+=x;n++}}return {mnx,mxx,mny,mxy,cx:Math.round(n?sx/n:48)}}
+
+// ---------- camadas ----------
+function capa(v,M,m,g){const top=M.topoCorpo,bot=M.mxy-3,cx=M.cx;const pts=forma((x,y)=>{if(y<top||y>bot)return false;const t=(y-top)/(bot-top),hw=16+t*26,c=cx-Math.round(t*t*12);let b=bot-((Math.abs(x-cx+60)%8)<4?0:3)-Math.round(Math.max(0,x-cx)*0.25);return Math.abs(x-c)<=hw&&y<=b},cx-56,top,cx+44,bot);
+  const o={};sombrear(pts,v.cor,o,"#120c18");
+  // dobras verticais
+  for(const k of pts){const [x,y]=k.split(",").map(Number);if((x-cx+40)%9===0&&y>top+4)o[k]=cl(v.cor,-.22);if(y>=bot-3&&y<=bot-2&&pts.has(x+","+(y+1)))o[k]=v.forro}
+  if(v.estrela)[[cx-24,top+20],[cx+22,top+28],[cx-27,top+40],[cx+27,top+46],[cx-18,top+52],[cx+16,top+14]].forEach(([x,y])=>{if(pts.has(x+","+y)){o[x+","+y]="#fff6c0";["-1,0","1,0","0,-1","0,1"].forEach(d=>{const [a,b]=d.split(",").map(Number);const k=(x+a)+","+(y+b);if(pts.has(k))o[k]="#c8d8ff"})}});
+  if(v.folha)for(const k of pts){const [x,y]=k.split(",").map(Number);if((x*7+y*13)%37===0)o[k]=v.forro}
+  for(const k in o)if(!m[k])g[k]=o[k];
+  // broches nos ombros, por cima
+  return {frente:{[(cx-13)+","+(top+1)]:v.forro,[(cx-12)+","+(top+1)]:v.forro,[(cx-13)+","+(top+2)]:cl(v.forro,-.3),[(cx-12)+","+(top+2)]:cl(v.forro,-.3),[(cx+12)+","+(top+1)]:v.forro,[(cx+13)+","+(top+1)]:v.forro,[(cx+12)+","+(top+2)]:cl(v.forro,-.3),[(cx+13)+","+(top+2)]:cl(v.forro,-.3)}}}
+function aura(v,M,m,g){const [c0,c1,c2]=v.cores;const dist={};
+  const fig=new Set(Object.keys(m));
+  let borda=[...fig];
+  for(let d=1;d<=4;d++){const nova=[];for(const k of borda){const [x,y]=k.split(",").map(Number);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=(x+dx)+","+(y+dy);if(!fig.has(n)&&dist[n]==null){dist[n]=d;nova.push(n)}}}borda=nova}
+  for(const k in dist){const d=dist[k];const [x,y]=k.split(",").map(Number);
+    if(d===1)g[k]=c0;else if(d===2)g[k]=c1;else if(d===3){if((x+y)%2===0)g[k]=c1;else g[k]=c2}else if((x+y)%2===0&&(x*3+y)%4===0)g[k]=c2;}
+  // chão iluminado
+  for(let x=M.cx-30;x<=M.cx+30;x++)for(let y=M.mxy-2;y<=M.mxy+4;y++){if(elip(M.cx,M.mxy+1,30,4)(x,y)&&!fig.has(x+","+y)){const e=elip(M.cx,M.mxy+1,20,2.6)(x,y);if(e)g[x+","+y]=c1;else if((x+y)%2===0)g[x+","+y]=c2}}
+  // faíscas
+  const fa=[[M.cx-34,M.mny+22],[M.cx+33,M.mny+12],[M.cx-30,M.mny+60],[M.cx+36,M.mny+70],[M.cx-20,M.mny+2],[M.cx+20,M.mny-2]];
+  fa.forEach(([x,y],i)=>{g[x+","+y]="#ffffff";[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>g[(x+a)+","+(y+b)]=c0);if(i%2===0)[[2,0],[-2,0],[0,2],[0,-2]].forEach(([a,b])=>g[(x+a)+","+(y+b)]=c1)});
+  if(v.arco){for(let a=0;a<=Math.PI;a+=0.01){const x=Math.round(M.cx+Math.cos(a)*44),y=Math.round(M.mny+50-Math.sin(a)*62);if(!fig.has(x+","+y)){g[x+","+y]=c0;g[x+","+(y+1)]=c1}}}
+  return {}}
+function cabeca(v,M,m,g,f){const [c0,c1,c2]=v.cores;const cx=M.cx2,yb=M.topoCab+(v.tipo==="chapeu"?7:6);const o={};
+  if(v.tipo==="coroa"){const pts=forma((x,y)=>{const dx=Math.abs(x-cx);if(y>yb||y<yb-15)return false;if(y>=yb-5)return dx<=13;// faixa
+      const pk=[0,7,13];return pk.some(p=>{const d=Math.abs(dx-p);return d<=Math.max(0,(y-(yb-15+(p===7?3:p===13?6:0)))*0.45)})},cx-14,yb-16,cx+14,yb);
+    sombrear(pts,c1,o,"#3a220a");for(let x=cx-12;x<=cx+12;x++)o[x+","+(yb-5)]=c0;
+    [[cx,yb-3],[cx-8,yb-3],[cx+8,yb-3]].forEach(([x,y],i)=>{const gc=i?"#e05a6a":v.gema;o[x+","+y]=gc;o[(x+1)+","+y]=gc;o[x+","+(y-1)]=cl(gc,.5);o[(x+1)+","+(y-1)]=gc});
+    [[cx,yb-15],[cx-13,yb-9],[cx+13,yb-9],[cx-7,yb-12],[cx+7,yb-12]].forEach(([x,y])=>{o[x+","+y]=v.gema;o[x+","+(y-1)]="#ffffff"});}
+  else if(v.tipo==="tiara"){const pts=forma((x,y)=>{const dx=Math.abs(x-cx);if(y>yb-1||y<yb-9)return false;if(y>=yb-3)return dx<=13;return dx<=4-(yb-4-y)*0.5||(Math.abs(dx-9)<=1.5-(yb-4-y)*0.4)},cx-14,yb-10,cx+14,yb);
+    sombrear(pts,c1,o,"#20242e");const gm=v.gema;[[cx,yb-7],[cx,yb-6],[cx-1,yb-6],[cx+1,yb-6]].forEach(([x,y])=>o[x+","+y]=gm);o[cx+","+(yb-8)]="#ffffff";}
+  else{ // chapéu pontudo
+    const pts=forma((x,y)=>{const dx=x-cx;if(y>yb+1||y<yb-34)return false;if(y>=yb-2)return Math.abs(dx)<=20;const t=(yb-2-y)/32;const lean=Math.round(t*t*10);return Math.abs(dx-lean)<=Math.max(1,13*(1-t))},cx-21,yb-35,cx+22,yb+1);
+    sombrear(pts,c1,o,"#0c0820");for(let x=cx-13;x<=cx+13;x++){if(o[x+","+(yb-4)])o[x+","+(yb-4)]="#f0c040";if(o[x+","+(yb-5)])o[x+","+(yb-5)]="#b8842a"}
+    [[cx-5,yb-12],[cx+3,yb-20],[cx+6,yb-9],[cx-3,yb-25],[cx+9,yb-29]].forEach(([x,y])=>{if(pts.has(x+","+y)){o[x+","+y]=v.gema;}});}
+  return {frente:o}}
+function arma(v,M,m,g,gu){const t=v.tipo;const o={};const x0=M.mnx-2,y0=M.mxy-2,x1=M.mnx+4,y1=M.mny+26;
+  const linha=(xa,ya,xb,yb,w,cor,dst)=>{const n=Math.max(Math.abs(xb-xa),Math.abs(yb-ya));for(let i=0;i<=n;i++){const x=Math.round(xa+(xb-xa)*i/n),y=Math.round(ya+(yb-ya)*i/n);for(let a=0;a<w;a++)for(let b=0;b<w;b++)dst[(x+a)+","+(y+b)]=cor}};
+  if(t==="arco"){ // arco em pé, à esquerda
+    const bx=M.mnx-8,cy=M.mny+50;const pts=new Set();for(let a=-1.2;a<=1.2;a+=0.004){const y=Math.round(cy+Math.sin(a)*44);const xx=Math.round(bx-Math.cos(a)*10);for(let w=0;w<3;w++)pts.add((xx+w)+","+y)}
+    sombrear(pts,"#cad2de",o,"#20242e");linha(bx+2,cy-41,bx+2,cy+41,1,"#fff6e0",o);
+    [[bx-9,cy],[bx-9,cy-1],[bx-8,cy],[bx-8,cy+1],[bx-10,cy]].forEach(([x,y])=>o[x+","+y]="#5cc08c");o[(bx-9)+","+(cy-1)]="#d8ffe8";
+    [[bx,cy-44],[bx,cy+44]].forEach(([x,y])=>{o[x+","+y]="#fff0a0";o[(x+1)+","+y]="#f0c040"});}
+  else{const pts=new Set();const tmp={};linha(x0,y0,x1,y1,3,"#000",tmp);Object.keys(tmp).forEach(k=>pts.add(k));sombrear(pts,t==="cajado"?"#7a5a3a":"#8a5a32",o,"#1a0e06");
+    if(t==="martelo"){const hx=x1+1,hy=y1-6;const cab=forma((x,y)=>Math.abs(x-hx)<=11&&Math.abs(y-hy)<=6&&!(Math.abs(x-hx)>=10&&Math.abs(y-hy)>=5),hx-12,hy-7,hx+12,hy+7);const oc={};sombrear(cab,"#8a94a8",oc,"#1e2230");Object.assign(o,oc);
+      [[hx-6,hy],[hx,hy-1],[hx+6,hy]].forEach(([x,y])=>{o[x+","+y]="#7ae0ff";o[(x+1)+","+y]="#3ab8d8";o[x+","+(y+1)]="#3ab8d8";o[(x+1)+","+(y+1)]="#7ae0ff"});
+      [[hx-14,hy-4],[hx+14,hy+3],[hx-2,hy-10]].forEach(([x,y])=>{o[x+","+y]="#c8f6ff"});}
+    else{const hx=x1+1,hy=y1-6;const orb=forma(elip(hx,hy,6,6),hx-7,hy-7,hx+7,hy+7);const oc={};sombrear(orb,"#a464e4",oc,"#1a0830");Object.assign(o,oc);o[(hx-2)+","+(hy-2)]="#ffffff";o[(hx-1)+","+(hy-2)]="#f0d8ff";
+      for(let a=0;a<6.28;a+=0.6){const x=Math.round(hx+Math.cos(a)*9),y=Math.round(hy+Math.sin(a)*9);if(!o[x+","+y])o[x+","+y]="#e6b8ff"}}}
+  return {frente:o}}
+// mascotes: desenhados a partir de formas
+function pet(v,M,m,g){const t=v.tipo;const bx=M.cx+30,by=M.mxy+1;const o={};const add=(pts,c,cont)=>sombrear(pts,c,o,cont);
+  if(t==="toupeira"){const b=forma(elip(bx,by-7,10,7),bx-11,by-15,bx+11,by);add(b,"#7a5a48","#1e120c");
+    const cap=forma((x,y)=>elip(bx-1,by-13,8,5)(x,y)&&y<=by-12,bx-10,by-19,bx+8,by-11);add(cap,"#f0c040","#3a2408");o[(bx-1)+","+(by-17)]="#fffbe0";o[(bx)+","+(by-17)]="#fff6a0";o[(bx-1)+","+(by-16)]="#fff6a0";
+    o[(bx+9)+","+(by-6)]="#f08a9a";o[(bx+10)+","+(by-6)]="#f08a9a";o[(bx+10)+","+(by-7)]="#ffc0c8";o[(bx+5)+","+(by-9)]="#120a08";o[(bx+5)+","+(by-10)]="#ffffff";
+    [[bx-6,by],[bx-5,by],[bx+4,by],[bx+5,by]].forEach(([x,y])=>o[x+","+y]="#f0b0a0");}
+  else if(t==="coruja"){const b=forma(elip(bx,by-9,8,9),bx-9,by-19,bx+9,by);add(b,"#8a5ac0","#1a0a30");
+    [[bx-6,by-19],[bx-5,by-18],[bx+6,by-19],[bx+5,by-18]].forEach(([x,y])=>o[x+","+y]="#5a3a90");
+    [[-3,0],[3,0]].forEach(([dx])=>{const e=forma(elip(bx+dx,by-12,2.6,2.6),bx+dx-3,by-15,bx+dx+3,by-9);e.forEach(k=>o[k]="#fff6d8");o[(bx+dx)+","+(by-12)]="#120a20";o[(bx+dx)+","+(by-13)]="#120a20"});
+    o[bx+","+(by-9)]="#f0a030";o[bx+","+(by-8)]="#c07018";
+    for(let y=by-7;y<=by-2;y++)for(let x=bx-4;x<=bx+4;x++)if((x+y)%3===0&&b.has(x+","+y))o[x+","+y]="#e6b8ff";
+    [[bx-3,by+1],[bx-2,by+1],[bx+2,by+1],[bx+3,by+1]].forEach(([x,y])=>o[x+","+y]="#f0a030");}
+  else if(t==="raposa"){const b=forma(elip(bx+1,by-6,9,6),bx-8,by-12,bx+10,by);add(b,"#dfe6f0","#1e2430");
+    const cau=forma((x,y)=>elip(bx-10,by-10,5,9)(x,y),bx-15,by-20,bx-5,by);add(cau,"#cad2de","#1e2430");[[bx-11,by-18],[bx-10,by-19],[bx-9,by-18],[bx-10,by-17]].forEach(([x,y])=>o[x+","+y]="#ffffff");
+    const h=forma(elip(bx+9,by-13,6,5),bx+3,by-18,bx+15,by-8);add(h,"#eef2f8","#1e2430");
+    [[bx+6,by-18],[bx+6,by-19],[bx+7,by-20],[bx+12,by-18],[bx+12,by-19],[bx+12,by-20]].forEach(([x,y])=>o[x+","+y]="#cad2de");o[(bx+7)+","+(by-19)]="#f0a0b0";o[(bx+12)+","+(by-19)]="#f0a0b0";
+    o[(bx+11)+","+(by-13)]="#16203a";o[(bx+8)+","+(by-13)]="#16203a";o[(bx+15)+","+(by-11)]="#16203a";
+    [[bx-4,by],[bx-3,by],[bx+5,by],[bx+6,by]].forEach(([x,y])=>o[x+","+y]="#8a94a8");}
+  else{ // dragãozinho
+    const b=forma(elip(bx,by-7,8,7),bx-9,by-15,bx+9,by);add(b,"#7ad0f0","#0c2040");
+    const h=forma(elip(bx+7,by-15,6,5),bx+1,by-21,bx+14,by-10);add(h,"#8ae0ff","#0c2040");
+    const asa=forma((x,y)=>y<=by-8&&y>=by-24&&x>=bx-12&&x<=bx-1&&(x-(bx-12))>=(by-8-y)*0.55&&(x-(bx-12))<=(by-8-y)*0.55+8,bx-13,by-25,bx,by-8);add(asa,"#c080ff","#1a0830");
+    for(let i=0;i<5;i++)o[(bx-11+i*2)+","+(by-9-i*3)]="#e8d0ff";
+    [[bx+5,by-21],[bx+5,by-22],[bx+9,by-21],[bx+9,by-22]].forEach(([x,y])=>o[x+","+y]="#fff0a0");
+    o[(bx+9)+","+(by-16)]="#120a20";o[(bx+9)+","+(by-17)]="#ffffff";o[(bx+13)+","+(by-14)]="#2a6aa8";
+    const cau=forma((x,y)=>Math.abs(y-(by-2-(bx-9-x)*0.5))<=1.5&&x<=bx-6&&x>=bx-16,bx-17,by-10,bx-5,by);add(cau,"#5ab8e0","#0c2040");
+    for(let x=bx-6;x<=bx+6;x+=3)o[x+","+(by-3)]="#e0fbff";}
+  return {frente:o}}
+function moldura(v,r){const [c0,c1,c2,c3]=v.cores;let s="";const Wd=114,Hd=140,b=5;
+  s+=`<rect x="0" y="0" width="${Wd}" height="${b}" fill="${c1}"/><rect x="0" y="${Hd-b}" width="${Wd}" height="${b}" fill="${c2}"/><rect x="0" y="0" width="${b}" height="${Hd}" fill="${c1}"/><rect x="${Wd-b}" y="0" width="${b}" height="${Hd}" fill="${c2}"/>`;
+  s+=`<rect x="0" y="0" width="${Wd}" height="1" fill="${c0}"/><rect x="0" y="0" width="1" height="${Hd}" fill="${c0}"/><rect x="${b}" y="${b}" width="${Wd-2*b}" height="1" fill="${c3}"/><rect x="${b}" y="${b}" width="1" height="${Hd-2*b}" fill="${c3}"/><rect x="${b}" y="${Hd-b-1}" width="${Wd-2*b}" height="1" fill="${c3}"/><rect x="${Wd-b-1}" y="${b}" width="1" height="${Hd-2*b}" fill="${c3}"/>`;
+  for(let x=10;x<Wd-8;x+=8)s+=`<rect x="${x}" y="2" width="2" height="1" fill="${v.runas?c0:c2}"/><rect x="${x}" y="${Hd-3}" width="2" height="1" fill="${v.runas?c0:c3}"/>`;
+  for(let y=12;y<Hd-8;y+=9)s+=`<rect x="2" y="${y}" width="1" height="2" fill="${v.runas?c0:c2}"/><rect x="${Wd-3}" y="${y}" width="1" height="2" fill="${v.runas?c0:c3}"/>`;
+  [[0,0],[Wd-11,0],[0,Hd-11],[Wd-11,Hd-11]].forEach(([x,y])=>{s+=`<rect x="${x}" y="${y}" width="11" height="11" fill="${c2}"/><rect x="${x+1}" y="${y+1}" width="9" height="9" fill="${c1}"/><rect x="${x+3}" y="${y+3}" width="5" height="5" fill="${c3}"/><rect x="${x+4}" y="${y+3}" width="3" height="4" fill="${v.gema}"/><rect x="${x+4}" y="${y+4}" width="1" height="1" fill="#ffffff"/>`});
+  return s}
+
+// ---------- estandarte da Coroa (liderança): bandeira nas costas ----------
+function estandarteCostas(M,m,g,cor){const o={};const px=M.cx-24;for(let y=M.mny-6;y<=M.mxy-4;y++){o[px+","+y]="#b8842a";o[(px+1)+","+y]="#7a5418"}
+  o[px+","+(M.mny-8)]="#fff0a0";o[(px+1)+","+(M.mny-8)]="#f0c040";o[px+","+(M.mny-7)]="#f0c040";o[(px+1)+","+(M.mny-7)]="#b8842a";
+  const pts=forma((x,y)=>x>=px+2&&x<=px+20&&y>=M.mny-4&&y<=M.mny+26&&!(y>M.mny+18&&Math.abs(x-(px+11))<(y-(M.mny+18))*1.2),px+2,M.mny-4,px+20,M.mny+26);
+  sombrear(pts,cor,o,"#1a0a10");for(let x=px+2;x<=px+20;x++){if(pts.has(x+","+(M.mny-3)))o[x+","+(M.mny-3)]="#f0c040"}
+  [[px+11,M.mny+6],[px+10,M.mny+7],[px+11,M.mny+7],[px+12,M.mny+7],[px+11,M.mny+8],[px+9,M.mny+8],[px+13,M.mny+8]].forEach(([x,y])=>o[x+","+y]="#fff0a0");
+  for(const k in o)if(!m[k])g[k]=o[k]}
+
+// ---------- svg com camadas ----------
+const _svgC=new Map();
+const svgBase=svg;
+window.svg=svg=function(a,fundo=true){
+  const vis=a&&a.vis||{};const tem=Object.values(vis).some(Boolean)||a&&a.estandarte;
+  if(!tem)return svgBase(a,fundo);
+  const key=JSON.stringify(a)+fundo;if(_svgC.has(key))return _svgC.get(key);
+  const cab=vis.cabeca&&V(vis.cabeca);
+  const semCh=Math.max(0,(G[a.guilda]&&G[a.guilda].chapeus||[]).findIndex(c=>c.nome==="Nenhum"));const aa=cab?{...a,chapeu:semCh}:a;
+  const m=montar(aa);const M=medidas(m);
+  // topo da cabeça sem chapéu e centro da cabeça
+  {const m0=montar({...a,chapeu:semCh});const pele=new Set(a.peleHex?rampa(a.peleHex):PELE[(a.pele||0)%PELE.length]);
+   let fy=1e9,fx=[];for(const k in m0){const [x,y]=k.split(",").map(Number);if(pele.has(m0[k])&&y<M.mny+60&&y<fy)fy=y}
+   for(const k in m0){const [x,y]=k.split(",").map(Number);if(pele.has(m0[k])&&y>=fy&&y<=fy+14)fx.push(x)}
+   const l=Math.min(...fx),r=Math.max(...fx);M.cx2=Math.round((l+r)/2);
+   let ty=fy;for(const k in m0){const [x,y]=k.split(",").map(Number);if(x>=l+2&&x<=r-2&&y<ty)ty=y}
+   M.topoCab=ty;M.topoCorpo=fy+30}
+  const g=fundo?ilhaFina(a.guilda,a.etapa):{};
+  const tras={},frente={};
+  // coordenadas do boneco -> cena
+  const mm={};for(const k in m){const [x,y]=k.split(",").map(Number);mm[(x+FX)+","+(y+FY)]=m[k]}
+  const MS={...M,mnx:M.mnx+FX,mxx:M.mxx+FX,mny:M.mny+FY,mxy:M.mxy+FY,cx:M.cx+FX,cx2:M.cx2+FX,topoCab:M.topoCab+FY,topoCorpo:M.topoCorpo+FY};
+  if(vis.aura)aura(V(vis.aura),MS,mm,tras);
+  if(a.estandarte)estandarteCostas(MS,mm,tras,a.estandarte);
+  let fr={};
+  if(vis.arma)Object.assign(fr,arma(V(vis.arma),MS,mm,tras,a.guilda).frente);
+  if(vis.capa)Object.assign(fr,capa(V(vis.capa),MS,mm,tras).frente);
+  Object.assign(g,tras,mm,fr);
+  if(cab)Object.assign(g,cabeca(cab,MS,mm,g).frente);
+  if(vis.pet)Object.assign(g,pet(V(vis.pet),MS,mm,g).frente);
+  const ceu=CENARIO[ETAPAS[a.guilda][a.etapa||0].nome].ceu;let r="";
+  if(fundo){r+=`<rect width="${W}" height="${H}" fill="${ceu[1]}"/><rect width="${W}" height="28" fill="${ceu[0]}"/>`;}
+  for(let y=-10;y<H;y++){let x=-10;while(x<W){const c=g[x+","+y];if(!c){x++;continue}let e=x+1;while(e<W&&g[e+","+y]===c)e++;r+=`<rect x="${x}" y="${y}" width="${e-x+.04}" height="1.04" fill="${c}"/>`;x=e}}
+  if(vis.moldura)r+=moldura(V(vis.moldura));
+  const out=`<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="Avatar em pixel art">${r}</svg>`;
+  if(_svgC.size>200)_svgC.clear();_svgC.set(key,out);return out};
+
+// estado inicial da prévia: herói com capa, aura e mascote
+if(!ON)A.vis=A.vis||{capa:"CAPA_FONTE",aura:"AURA_OURO",pet:"PET_TOUPEIRA"};
+let VCAT="capa",VIS_OCUP=false;
+const RARc=r=>SFX.RAR[r]||"#bba99a";
+// os visuais entram na lista de itens do app (o motor tem os mesmos ids, tipo VISUAL)
+VIS.forEach(v=>{if(!ITEM(v.id))ITENS.push({id:v.id,nome:v.nome,tipo:"visual",rar:v.rar,ic:v.cat==="cabeca"?"coroa":v.cat==="capa"?"bandeira":"estrela",ef:`Visual: ${(CATS.find(c=>c[0]===v.cat)||[0,""])[1].toLowerCase()}. Não vence e não tem poder.`,conf:"-",val:null,como:v.como})});
+const ehVisual=id=>{const it=ITEM(id);return !!(V(id)||(it&&it.tipo==="visual"))};
+const temVis=id=>ON?INV.some(x=>x.id===id):VIS_TEM.has(id);
+const visDoInv=()=>{const o={};INV.forEach(x=>{const v=V(x.id);if(v&&x.eq)o[v.cat]=v.id});return o};
+// depois de carregar o estado do servidor, o que está equipado vem do inventário
+window.aplicarEstado=aplicarEstado=(orig=>function(e){orig(e);if(papel==="op"&&e&&e.inventario)A.vis=visDoInv()})(aplicarEstado);
+const miniVis=v=>{const a={...A,vis:{[v.cat]:v.id}};return svg(a)};
+window.telaInventario=telaInventario=(orig=>function(){
+  const eqv=A.vis||{};
+  const slots=CATS.map(([k,t])=>{const v=eqv[k]&&V(eqv[k]);return `<button class="slot ${v?"on":""}" data-vcat="${k}" style="${v?`border-color:${RARc(v.rar)}`:""}"><span>${t.split(" ")[0]}</span>${v?`<b style="font-size:11px">${v.nome}</b>`:`<em>vazio</em>`}</button>`}).join("");
+  const lista=VIS.filter(v=>v.cat===VCAT);
+  const nTem=VIS.filter(v=>temVis(v.id)).length;
+  const keep=INV;let resto;INV=INV.filter(x=>!ehVisual(x.id));try{resto=orig()}finally{INV=keep}
+  return `<h2 style="margin-top:4px">${icone("camisa",OUROc,20)} Visual do herói <span class="novo-tag">novo</span></h2>
+  <div class="caixa"><div class="heroi"><div class="palco">${svg(A)}</div><div class="info"><b>O que você está usando</b><div class="sub">Toque num espaço para trocar. Cada espaço leva um item. O visual não vence e não tem poder: é só para todo mundo ver.</div></div></div>
+  <div class="slots">${slots}</div></div>
+  <div class="cats">${CATS.map(([k,t])=>`<button data-vcat="${k}" aria-pressed="${VCAT===k}">${t}</button>`).join("")}</div>
+  <div class="visg">${lista.map(v=>{const on=eqv[v.cat]===v.id,tem=temVis(v.id),errG=v.guilda&&v.guilda!==A.guilda;
+    return `<button class="vis ${on?"eq":""} ${tem?"":"lock"}" data-vis="${v.id}" style="border-color:${RARc(v.rar)}"><div class="mini">${miniVis(v)}</div><b>${v.nome}</b><small style="color:${RARc(v.rar)}">${v.rar}</small>${tem?"":`<small>🔒 ${v.como}</small>`}${errG?`<small>de outra guilda</small>`:""}</button>`}).join("")}</div>
+  <p class="nota">Você tem ${nTem} de ${VIS.length}. Os visuais vêm do Baú da Sorte, de prêmios de evento e das conquistas. Os lendários não se compram.</p>
+  <h2>Poderes</h2>`+resto.replace(/<h2>Seus itens/,"<h2>Seus poderes").replace("Item vencido some sozinho.","Cada poder vale 30 dias completos a partir do dia em que você ganhou. Item vencido some sozinho.")})(telaInventario);
+// prévia: poderes de exemplo com no máximo 30 dias
+if(!ON)INV.forEach(x=>{if(x.vence)x.vence=Math.min(30,x.vence)});
+
+// ---------- confirmação de compra ----------
+let CONF_OK=false;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-comprar]");if(!b||CONF_OK)return;e.stopImmediatePropagation();e.preventDefault();
+  const it=CATALOGO.find(x=>x.id===b.dataset.comprar);if(!it)return;const p=it.preco!=null?it.preco:precoFinal(it.gc);const resta=J.gc-p;
+  $("folha").innerHTML=`<h3>Confirmar resgate</h3>
+   <div class="caixa conf-c"><div class="ic" style="width:56px">${iconeItem(it)}</div><div><b style="font-size:18px">${it.nome}</b><div class="sub">${it.desc}</div></div></div>
+   <table class="conf-t"><tr><td>Seu saldo agora</td><td>${fmt(J.gc)} GC</td></tr><tr><td>Preço${p<it.gc?` (com ${DESCONTO.pct}% de desconto)`:""}</td><td style="color:#ff9a8a">− ${fmt(p)} GC</td></tr><tr class="tot"><td>Fica com</td><td>${fmt(resta)} GC</td></tr></table>
+   <div class="sub" style="margin-bottom:12px">${GUILDA[A.guilda].sup} recebe o aviso e entrega o item. Se não for entregue, o GC volta para você.</div>
+   <div class="botoes"><button class="btn neutro" data-ed="cancelar">Cancelar</button><button class="btn ok" data-confcomp="${it.id}">Confirmar resgate</button></div>`;abrirModal()},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-confcomp]");if(!b)return;e.stopImmediatePropagation();fecharModal();const id=b.dataset.confcomp;CONF_OK=true;const bt=document.querySelector(`[data-comprar="${id}"]`);if(bt)bt.click();CONF_OK=false},true);
+
+// ---------- cliques novos ----------
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.vcat){e.stopImmediatePropagation();VCAT=d.vcat;telaHeroi();return}
+  if(d.vis){e.stopImmediatePropagation();const v=V(d.vis);if(!temVis(v.id)){toast(`Você ainda não tem: ${v.como}.`);return}
+    A.vis=A.vis||{};const tirar=A.vis[v.cat]===v.id;
+    const fim=()=>{if(tirar){delete A.vis[v.cat];toast(`${v.nome} guardado.`)}else{A.vis[v.cat]=v.id;toast(`${v.nome} equipado.`);try{SFX.som("plim")}catch(_){}}telaHeroi();try{topo()}catch(_){}};
+    if(!ON){fim();return}
+    if(VIS_OCUP)return;VIS_OCUP=true;
+    (async()=>{try{const antes=A.vis[v.cat];
+        if(antes&&antes!==v.id){for(const x of INV.filter(q=>q.id===antes&&q.eq)){await api("equipar",{unidade:x.u,equipado:false});x.eq=0}}
+        const un=INV.find(x=>x.id===v.id&&(tirar?x.eq:true));await api("equipar",{unidade:un.u,equipado:!tirar});
+        INV.filter(x=>x.id===v.id).forEach(x=>x.eq=0);if(!tirar)un.eq=1;
+        fim();salvarAvatarSrv(A)}catch(er){toast(er.message)}finally{VIS_OCUP=false}})();return}
+},true);
+
+// ---------- Cristais da Fonte ----------
+const CRIS={SEGREGACAO:["#6ab0ff","#2a6ae0","#123a8a","Cristal Azul da Era"],INVENTARIO_CADASTRO:["#d0a0ff","#9050e0","#4a2090","Cristal Roxo do Livro"],CONTROLE_QUALIDADE:["#9af0a0","#3cb050","#1a6a2a","Cristal Verde da Vigília"],CONFERENCIA:["#fff0a0","#e8b030","#9a6a10","Cristal Dourado do Selo"]};
+const CR_PIX=["...a...","..aab..",".aabbc.","aabbbcc","abbbbcc",".bbbcc.","..bcc..","...c..."];
+window.micSvg=micSvg=function(k,t=14){const c=CRIS[k]||["#fff","#ccc","#888"];let r="";CR_PIX.forEach((l,y)=>[...l].forEach((ch,x)=>{const f=ch==="a"?c[0]:ch==="b"?c[1]:ch==="c"?c[2]:null;if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));r+=`<rect x="2" y="2" width="1" height="1" fill="#ffffff"/>`;
+  return `<svg width="${t*7/8}" height="${t}" viewBox="0 0 7 8" shape-rendering="crispEdges" style="vertical-align:middle" aria-hidden="true">${r}</svg>`};
+window.copinhos=copinhos=function(k,n){n=n||0;return {html:`<div class="cris">${micSvg(k,14).repeat(Math.min(n,20))}${n>20?`<span class="sub"> +${n-20}</span>`:""}</div>`,txt:n?"contados um a um":""}};
+for(const k in MIC_ET){MIC_ET[k].por_meta=5;MIC_ET[k].nome_cor=(CRIS[k]||[])[3]?CRIS[k][3].replace(/^Cristal /,""):MIC_ET[k].nome_cor}
+
+// ---------- hierarquia cumulativa e "Mais" ----------
+const NIV={sup:1,coo:2,chn:3,ger:4};
+const FERR=()=>[
+ ["linicio","Início","casa",1],["aprov","Aprovações","balanca",1],["erros","Erros","espada",1],["leven","Eventos","chama",1],
+ ["pesa","Pesagem e cristais","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],
+ ["itens","Itens","presente",2],["orc","Orçamentos","moeda",3],["veto","Veto","balanca",4]];
+const NOMEN={1:"Mestre",2:"Conselheiro",3:"Chanceler",4:"Regente"};
+window.navegar=navegar=(orig=>function(){if(papel==="op"){orig();return}
+  const prim=["linicio","aprov","erros","leven"];const todas=FERR().filter(f=>f[3]<=NIV[papel]);
+  const itens=[...prim.map(k=>todas.find(f=>f[0]===k)),["mais","Mais","estrela"]];
+  const naMais=!prim.includes(aba);
+  $("nav").innerHTML=itens.map(([k,t,ic])=>{const cur=k==="mais"?naMais:aba===k;return `<button data-aba="${k}" ${cur?'aria-current="page"':""}>${icone(ic,cur?{a:"#fff0a0",b:"#f0c040",c:"#b8842a",r:"#d04a3a"}:CINZAc,22)}${k==="mais"&&naMais?(todas.find(f=>f[0]===aba)||[0,"Mais"])[1].split(" ")[0]:t}</button>`}).join("");
+  for(const k of ["inicio","eventos","loja","heroi","guilda","painel"])$("t-"+k).hidden=true;$("t-lider").hidden=false})(navegar);
+function abrirMais(){const todas=FERR();const n=NIV[papel];
+  $("folha").innerHTML=`<h3>Ferramentas</h3>
+  <div class="escada">${[1,2,3,4].map(i=>`<span class="${i===n?"eu":""}">${NOMEN[i]}</span>`).join("")}</div>
+  <div class="mais-g">${todas.filter(f=>f[3]<=n).map(([k,t,ic,lv])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':""}>${icone(ic,OUROc,24)}${t}<em>${lv===1?"todos":"desde "+NOMEN[lv]}</em></button>`).join("")}</div>
+  <p class="nota">Cada classe faz tudo o que a classe de baixo faz, e mais um pouco. Nada se perde ao subir.</p>${seloImg()}
+  ${todas.filter(f=>f[3]>n).length?`<h3 class="h3" style="margin-top:10px">Nas classes de cima</h3><div class="mais-g">${todas.filter(f=>f[3]>n).map(([k,t,ic,lv])=>`<button disabled style="opacity:.45">${icone(ic,CINZAc,24)}${t}<em>${NOMEN[lv]}</em></button>`).join("")}</div>`:""}
+  <button class="btn neutro larga" data-ed="cancelar" style="margin-top:12px">Fechar</button>`;abrirModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(!b||papel==="op")return;
+  if(b.dataset.aba==="mais"){e.stopImmediatePropagation();abrirMais();return}
+  if(["erros","orc"].includes(b.dataset.aba)||b.closest("#folha")){e.stopImmediatePropagation();fecharModal();aba=b.dataset.aba;telaLider();navegar();window.scrollTo(0,0)}},true);
+
+// ---------- aba Erros ----------
+// Online: caixa, etapa e responsável vêm do AppSheet (buscarCaixa); lançar grava na aba ErrosApp (lancarErro).
+const TIPOS_E={"Preparação":[["Grampo esquecido","m"],["Folhas dobradas","l"],["Fora de ordem","l"],["Documento rasgado sem reparo","m"],["Caixa trocada","g"]],
+ "Digitalização":[["Imagem ilegível","m"],["Página faltando","g"],["Imagem cortada","l"]],"Segregação":[["Era errada","m"],["Documento misturado","g"]],"Cadastro":[["Campo errado","m"],["Cadastro duplicado","l"]],
+ "Controle de qualidade":[["Imagem aprovada com defeito","m"],["Índice errado","m"],["Lote liberado incompleto","g"]],"Conferência":[["Quantidade divergente","m"],["Caixa sem etiqueta","l"],["Caixa trocada","g"]]};
+const CX={"CX-10482":{etapa:"Preparação",resp:"Bruno",dia:"hoje 08:40",guilda:"Mineradores",apont:null},"CX-10477":{etapa:"Preparação",resp:"Elis",dia:"hoje 08:12",guilda:"Mineradores",apont:"Digitalização apontou no AppSheet hoje às 08:52 (Folhas dobradas)"},"CX-10391":{etapa:"Digitalização",resp:"Caio",dia:"ontem 16:05",guilda:"Mineradores",apont:null}};
+let EF={cx:ON?"":"CX-10482",tipo:ON?"":"Grampo esquecido",grav:null,achou:ON?"":"Dani",obs:"",sub:"lancar",etapa:""};
+let BC=null,ELANC=null,ECONT=null,E_OCUP=false;
+const GRV={l:["Leve","1x"],m:["Médio","2x"],g:["Grave","3x"]},G2S={l:"LEVE",m:"MEDIO",g:"GRAVE"},S2G={LEVE:"l",MEDIO:"m",GRAVE:"g"};
+const ERR_H=[{cx:"CX-10465",tipo:"Grampo esquecido",grav:"m",resp:"Ana",achou:"Caio",por:"Mestre Ferrugem",quando:"28/11",st:"confirmado",pago:true},
+ {cx:"CX-10450",tipo:"Fora de ordem",grav:"l",resp:"Bruno",achou:"Dani",por:"Mestre Ferrugem",quando:"27/11",st:"contestado"},
+ {cx:"CX-10431",tipo:"Caixa trocada",grav:"g",resp:"Gil",achou:"Elis",por:"Mestre Ferrugem",quando:"26/11",st:"aguarda Conselheiro"}];
+const CONT=[{id:"c1",quem:"Bruno",cx:"CX-10450",tipo:"Fora de ordem",grav:"l",inst:1,motivo:"A caixa veio fora de ordem do recebimento, eu só mantive a sequência que chegou.",prazo:"3 dias úteis",lancou:"Mestre Ferrugem"},
+ {id:"c2",quem:"Gil",cx:"CX-10388",tipo:"Página faltando",grav:"g",inst:2,motivo:"O Conselheiro manteve, mas a página estava no lote seguinte. Tenho a foto.",prazo:"4 dias úteis",lancou:"Mestra Brasa",dec1:"Mantido pelo Conselheiro em 25/11"}];
+const operadoresDemo=["Ana","Bruno","Caio","Dani","Elis","Gil"];
+const escH=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+// a caixa que está na tela, no mesmo formato para a prévia e para o servidor
+function caixaVista(){
+  if(!ON){const c=CX[EF.cx];if(!c)return null;return {etapas:[{etapa:c.etapa,nome:c.etapa}],et:{etapa:c.etapa,nome:c.etapa},resp:c.resp,dia:c.dia,guilda:c.guilda,apont:c.apont,tipos:TIPOS_E[c.etapa]||[],ops:operadoresDemo.map(n=>[n,n])}}
+  if(!BC||!BC.etapas||!BC.etapas.length)return null;
+  const ets=BC.etapas.map(x=>({etapa:x.etapa,nome:x.etapa_nome,x}));const et=ets.find(x=>x.etapa===EF.etapa)||ets[0];
+  const ap=(BC.apontamentos||[]).filter(a=>a.etapa===et.etapa);
+  const doServ=(BC.tipos||[]).filter(t=>t.tipo).map(t=>[t.tipo,S2G[String(t.gravidade||"").toUpperCase()]||"l"]);
+  return {etapas:ets,et,resp:et.x.responsavel_nome,resp_id:et.x.responsavel,dia:dataBR(et.x.data),guilda:GU_NOME[et.x.guilda]||et.x.guilda,
+    apont:ap.length?`${ap[0].origem==="App"?"Já lançado no app":"A etapa seguinte apontou no AppSheet"}${ap[0].data?" em "+dataBR(ap[0].data):""} (${ap[0].tipo||"sem tipo"})`:null,
+    tipos:doServ.length?doServ:(TIPOS_E[et.nome]||[["Outro","l"]]),ops:(BC.operadores||[]).filter(o=>o.id!==et.x.responsavel).map(o=>[o.id,o.nome])}}
+function carregarErros(){if(!ON)return;
+  if(EF.sub==="hist"&&ELANC===null){ELANC=false;api("errosLancados").then(r=>{ELANC=r.erros||[]}).catch(er=>{ELANC=[];toast(er.message)}).finally(()=>{if(aba==="erros")telaLider()})}
+  if(ECONT===null){ECONT=false;api("pendentes").then(r=>{ECONT=r.contestacoes||[]}).catch(()=>{ECONT=[]}).finally(()=>{if(aba==="erros")telaLider()})}}
+function telaErros(){const n=NIV[papel];carregarErros();const cx=caixaVista();const tipos=cx?cx.tipos:[];
+  const sug=(tipos.find(t=>t[0]===EF.tipo)||[0,"l"])[1];const gv=EF.grav||sug;
+  const conts=ON?(Array.isArray(ECONT)?ECONT:[]):CONT;
+  const abas=abinhas(EF.sub,[["lancar","Lançar"],["cont",`Contestações ${conts.length||""}`.trim()],["hist","Lançados"]],"data-esub");
+  let h=`<h2 style="margin-top:4px">${icone("espada",FOGOc,20)} Erros <span class="novo-tag">novo</span><small>${n===1?"da sua guilda":"de todo o reino"}</small></h2>${abas}`;
+  if(EF.sub==="lancar"){
+    const achouNome=cx?((cx.ops.find(o=>o[0]===EF.achou)||[0,""])[1]):"";
+    h+=`<div class="caixa sub" style="border-color:#6a5470">O operador que acha um erro avisa você. Só a liderança lança, para nada ficar sem registro nem ser lançado duas vezes.</div>
+    <form class="caixa evf" onsubmit="return false">
+     <div class="campo"><label for="eCx">Caixa</label><div style="display:flex;gap:6px"><input class="inp2" id="eCx" value="${escH(EF.cx)}" ${ON?"":`list="eCxL"`} placeholder="Código da caixa" autocomplete="off" style="flex:1"><button class="btn neutro" type="button" data-ebusca="1">${E_OCUP==="busca"?"…":"Buscar"}</button></div>
+      ${ON?"":`<datalist id="eCxL">${Object.keys(CX).map(k=>`<option value="${k}">`).join("")}</datalist>`}
+      ${cx?`${cx.etapas.length>1?`<span class="lb" style="margin-top:6px">Em que etapa foi o erro?</span><div class="op">${cx.etapas.map(x=>`<button type="button" data-eetapa="${x.etapa}" aria-pressed="${x.etapa===cx.et.etapa}">${x.nome}</button>`).join("")}</div>`:""}
+        <div class="sist"><div><span>Etapa</span><b>${cx.et.nome}</b></div><div><span>Responsável</span><b>${escH(cx.resp)}</b></div><div><span>Feita</span><b>${cx.dia}</b></div><div><span>Guilda</span><b>${cx.guilda}</b></div><div style="color:var(--mu);font-size:11px;justify-content:flex-start">Vem do AppSheet. Não dá para editar aqui.</div></div>
+        ${cx.apont?`<div class="aviso2" style="border-color:#d09a40;background:#3a2a14;color:#ffe0a0">⚠ ${escH(cx.apont)}. Lançar de novo duplicaria o desconto.</div>`:""}`
+       :(ON&&!BC?`<div class="sub" style="margin-top:6px">Digite o código e toque em Buscar.</div>`:`<div class="aviso2">${escH((BC&&BC.mensagem)||"Caixa não encontrada no AppSheet.")}</div>`)}</div>
+     ${cx?`<div class="campo"><span class="lb">Tipo do erro</span><div class="op">${tipos.map(([t])=>`<button type="button" data-etipo="${escH(t)}" aria-pressed="${EF.tipo===t}">${escH(t)}</button>`).join("")}</div></div>
+     <div class="campo"><span class="lb">Gravidade</span><div class="grav">${["l","m","g"].map(k=>`<button type="button" data-g="${k}" data-egrav="${k}" aria-pressed="${gv===k}">${GRV[k][0]}<small>${k==="l"?"corrigido, seguiu":k==="m"?"volta o fluxo":"perda ou troca"}</small>${sug===k?`<span class="sug">sugerida</span>`:""}</button>`).join("")}</div>
+      ${gv==="g"&&n<2?`<span class="nota">Grave vai para o Conselheiro confirmar antes de valer. Até lá, conta como médio.</span>`:gv==="g"?`<span class="nota">Grave zera o XP do dia de quem fez. Você confirma direto.</span>`:""}</div>
+     <div class="campo"><label for="eAchou">Quem achou</label><select class="inp2" id="eAchou"><option value="">Eu mesmo (sem recompensa)</option>${cx.ops.map(([id,nm])=>`<option value="${escH(id)}" ${EF.achou===id?"selected":""}>${escH(nm)}</option>`).join("")}</select></div>
+     <div class="campo"><label for="eObs">Observação</label><textarea class="inp2" id="eObs" rows="2" maxlength="300" placeholder="Opcional. Ex.: grampo no meio do maço 3">${escH(EF.obs)}</textarea></div>
+     <div class="res-e"><div class="caixa"><div class="rot">${escH(cx.resp)}</div><b style="color:#ff9a8a">desconto ${GRV[gv][0].toLowerCase()}</b><div class="sub">${gv==="g"?"e perde o XP do dia":"na caixa"}</div></div>
+      <div class="caixa"><div class="rot">${escH(achouNome||"Quem achou")}</div><b style="color:#9ae08a">${EF.achou?`recompensa ${GRV[gv][1]}`:"sem recompensa"}</b><div class="sub">${EF.achou?"paga depois da confirmação":"liderança não ganha"}</div></div></div>
+     <button class="btn ok larga" type="button" data-elancar="1" ${E_OCUP?"disabled":""}>${E_OCUP==="lanca"?"Lançando…":cx.apont?"Lançar mesmo assim":"Lançar erro"}</button>`:""}
+    </form>
+    <p class="nota">Recompensa de quem achou: leve 1x, médio 2x, grave 3x a recompensa base. Ela só é paga depois que o erro é confirmado. Se uma contestação anular o erro, a recompensa também cai. Apontamentos entre etapas continuam no ReportErros do AppSheet.</p>`}
+  else if(EF.sub==="cont"){
+    h+=`<p class="nota" style="margin:0 0 8px">O operador tem 5 dias úteis para contestar. A 1ª contestação é decidida pelo Conselheiro e a 2ª pelo Chanceler. Enquanto isso, o desconto fica parado.</p>`;
+    if(ON&&ECONT===false)h+=`<div class="caixa sub">Carregando…</div>`;
+    else if(!conts.length)h+=`<div class="caixa sub">Nenhuma contestação esperando ${n===1?"na sua guilda. Quem decide é o Conselheiro (1ª) e o Chanceler (2ª)":"a sua decisão"}.</div>`;
+    h+=conts.map(c=>{const inst=ON?+c.instancia:c.inst,quem=inst===1?2:3,pode=ON?true:n>=quem;const g=ON?S2G[String(c.gravidade||"").toUpperCase()]:c.grav;
+      return `<div class="caixa"><div class="linha"><b>${escH(ON?c.nome:c.quem)} · ${escH(ON?(c.caixa||c.erro):c.cx)}</b><span class="tag">${inst}ª instância</span></div>
+     <div class="sub">${escH(c.tipo||"erro do AppSheet")}${g?` · ${GRV[g][0]}`:""}${(ON?c.lancado_por:c.lancou)?` · lançado por ${escH(ON?c.lancado_por:c.lancou)}`:""}${c.dec1?` · ${c.dec1}`:""}</div>
+     <div class="sub" style="color:var(--tx);margin:6px 0;padding:6px 8px;border-left:3px solid var(--bd2);background:#241c2e">“${escH(c.motivo)}”</div>
+     <div class="sub">${ON?`Pedida em ${dataBR(c.data)}`:`Prazo para decidir: ${c.prazo}`}</div>
+     ${pode?`<textarea class="inp2" id="ctr-${escH(c.id)}" rows="2" maxlength="300" placeholder="Resposta para ${escH(ON?c.nome:c.quem)} (opcional)" style="margin-top:8px"></textarea>
+       <div class="botoes" style="margin-top:8px"><button class="btn neutro" data-econt="${escH(c.id)}|manter" ${E_OCUP?"disabled":""}>Manter o erro</button><button class="btn ok" data-econt="${escH(c.id)}|anular" ${E_OCUP?"disabled":""}>Anular</button></div>`:`<div class="sub" style="margin-top:6px">Quem decide: ${NOMEN[quem]}. Você acompanha daqui.</div>`}</div>`}).join("")}
+  else{const lista=ON?(Array.isArray(ELANC)?ELANC.map(e=>({cx:e.caixa,tipo:e.tipo,grav:S2G[e.gravidade]||"l",resp:e.responsavel,achou:e.informante,por:e.lancado_por,quando:dataBR(e.data),st:e.status,et:e.etapa_nome})):null):ERR_H;
+    if(!lista)h+=`<div class="caixa sub">Carregando…</div>`;else if(!lista.length)h+=`<div class="caixa sub">Nenhum erro lançado no app nos últimos 60 dias.</div>`;
+    else h+=lista.map(e=>`<div class="caixa item"><div class="meio"><b>${escH(e.cx)} · ${escH(e.tipo)}</b><div class="sub">${GRV[e.grav][0]}${e.et?` · ${e.et}`:""} · fez: ${escH(e.resp)} · achou: ${escH(e.achou||"liderança")} · ${e.quando}</div><div class="sub">Lançado por ${escH(e.por)}${e.pago?` · recompensa ${GRV[e.grav][1]} paga a ${e.achou}`:""}</div></div><div class="acao"><span class="tag" style="${/^confirmado/.test(e.st)?"color:#9ae08a;border-color:#6aa05a":e.st==="contestado"?"color:#ffe0a0;border-color:#d09a40":/anulado/.test(e.st)?"color:#ff9a8a;border-color:#b05050":""}">${e.st}</span></div></div>`).join("")}
+  return h}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||aba!=="erros")return;const d=b.dataset;
+  const sync=()=>{const c=$("eCx"),a=$("eAchou"),o=$("eObs");if(c)EF.cx=c.value.trim().toUpperCase();if(a)EF.achou=a.value;if(o)EF.obs=o.value};
+  const tiposDe=()=>{const cx=caixaVista();return cx?cx.tipos:[]};
+  if(d.esub){e.stopImmediatePropagation();sync();EF.sub=d.esub;if(ON&&EF.sub==="hist")ELANC=null;if(ON&&EF.sub==="cont")ECONT=null;telaLider();return}
+  if(d.ebusca){e.stopImmediatePropagation();sync();
+    if(!ON){const cx=CX[EF.cx];if(cx){EF.tipo=(TIPOS_E[cx.etapa]||[[""]])[0][0];EF.grav=null}telaLider();return}
+    if(!EF.cx){toast("Digite o código da caixa.");return}if(E_OCUP)return;E_OCUP="busca";telaLider();
+    api("buscarCaixa",{caixa:EF.cx}).then(r=>{BC=r;EF.cx=r.caixa||EF.cx;EF.etapa=(r.etapas[0]||{}).etapa||"";EF.tipo=(tiposDe()[0]||[""])[0];EF.grav=null;EF.achou=""})
+      .catch(er=>{BC=null;toast(er.message)}).finally(()=>{E_OCUP=false;telaLider()});return}
+  if(d.eetapa){e.stopImmediatePropagation();sync();EF.etapa=d.eetapa;EF.tipo=(tiposDe()[0]||[""])[0];EF.grav=null;telaLider();return}
+  if(d.etipo){e.stopImmediatePropagation();sync();EF.tipo=d.etipo;EF.grav=null;telaLider();return}
+  if(d.egrav){e.stopImmediatePropagation();sync();EF.grav=d.egrav;telaLider();return}
+  if(d.elancar){e.stopImmediatePropagation();sync();const cx=caixaVista();if(!cx){toast("Busque a caixa primeiro.");return}
+    if(!EF.tipo){toast("Escolha o tipo do erro.");return}
+    const gv=EF.grav||(cx.tipos.find(t=>t[0]===EF.tipo)||[0,"l"])[1];
+    if(!ON){ERR_H.unshift({cx:EF.cx,tipo:EF.tipo,grav:gv,resp:cx.resp,achou:EF.achou||"",por:NOMEL[papel]||"Você",quando:"hoje",st:gv==="g"&&NIV[papel]<2?"aguarda Conselheiro":"confirmado"});
+      toast(`Erro lançado na ${EF.cx}. ${cx.resp} e ${EF.achou||"a guilda"} recebem o aviso (prévia).`);EF.sub="hist";telaLider();return}
+    if(E_OCUP)return;E_OCUP="lanca";telaLider();
+    api("lancarErro",{caixa:BC.caixa,etapa:cx.et.etapa,tipo:EF.tipo,gravidade:G2S[gv],informante:EF.achou||"",obs:EF.obs,duplicado_ok:!!cx.apont})
+      .then(r=>{toast(r.mensagem||"Erro lançado.");try{SFX.som("plim")}catch(_){}BC=null;EF={...EF,cx:"",tipo:"",grav:null,achou:"",obs:"",etapa:"",sub:"hist"};ELANC=null})
+      .catch(er=>toast(er.codigo==="DUPLICADO"?er.message+" Busque de novo e toque em Lançar mesmo assim.":er.message)).finally(()=>{E_OCUP=false;telaLider()});return}
+  if(d.econt){e.stopImmediatePropagation();const [id,ac]=d.econt.split("|");const tx=$("ctr-"+id);const resp=tx?tx.value.trim():"";
+    if(!ON){const i=CONT.findIndex(c=>c.id===id);const c=CONT.splice(i,1)[0];toast(ac==="anular"?`Erro anulado. ${c.quem} recebe o aviso e o desconto some.`:`Erro mantido. ${c.quem} ${c.inst===1?"ainda pode levar ao Chanceler":"não pode mais contestar"}.`);telaLider();return}
+    if(E_OCUP)return;E_OCUP="cont";telaLider();
+    api("decidirContestacao",{id,aceitar:ac==="anular",resposta:resp}).then(()=>{toast(ac==="anular"?"Contestação aceita: o erro foi anulado e a pessoa recebe o aviso.":"Erro mantido. A pessoa recebe o aviso com a sua resposta.");ECONT=null})
+      .catch(er=>toast(er.message)).finally(()=>{E_OCUP=false;telaLider()});return}
+},true);
+// ---------- Eventos da liderança, em 4 partes ----------
+// Painel, Ativos e Histórico leem modelosEvento.andamento (motor); Criar é um passo a passo sobre o formulário de sempre (EVL_F).
+let EVS="painel",EVP=1;
+const GU_K={GRAMPOMINAS:"min",CRONOMINAS:"gua",ELFOS:"elf"},GU_CURTO={GRAMPOMINAS:"Mineradores",CRONOMINAS:"Guardiões",ELFOS:"Sentinelas",REINO:"Reino"};
+const TIPOS={RELAMPAGO:"Relâmpago",SEMANAL:"Mandado semanal",ESPECIAL:"Decreto especial",MENSAL:"Evento do mês"};
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const somaD=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return isoD(d)};
+const diaSem=iso=>new Date(iso+"T12:00:00").getDay();
+const segDaSemana=iso=>somaD(iso,-((diaSem(iso)+6)%7));
+const fimDoMes=iso=>{const d=new Date(iso.slice(0,7)+"-01T12:00:00");d.setMonth(d.getMonth()+1);d.setDate(0);return isoD(d)};
+const chipCls=t=>t==="RELAMPAGO"?"rel":t==="SEMANAL"?"sem":"esp";
+function pctEv(e){if(e.coletivo)return e.alvo?Math.min(100,Math.round(+e.progresso/ +e.alvo*100)):0;return e.pessoas?Math.min(100,Math.round(+e.ganhadores/ +e.pessoas*100)):0}
+const progTxt=e=>e.coletivo?`${fmt(+e.progresso||0)} de ${fmt(+e.alvo||0)}`:`${e.ganhadores||0} de ${e.pessoas||0} já bateram`;
+// prévia: o mesmo formato que o servidor devolve
+function andamentoDemo(){const h=hojeISO(),m1=h.slice(0,7)+"-01",mf=fimDoMes(h),seg=segDaSemana(h),sex=somaD(seg,4),ant=somaD(m1,-1),a1=ant.slice(0,7)+"-01",sa=somaD(seg,-7);
+  const ev=(o)=>({modo:"INDIVIDUAL",coletivo:false,progresso:0,atingido:false,encerrado:false,ganhadores:0,pessoas:14,recompensa_gc:0,item:"",desconto_pct:0,conquista:"",criado_por:"",criado_por_id:"",custo_previsto:0,modelo:"",...o});
+  const mn=MESES[+ant.slice(5,7)-1];
+  return [ev({id:"EM-1",nome:"Grande Fundição",tipo:"MENSAL",escopo:"GRAMPOMINAS",inicio:m1,fim:mf,alvo:100,coletivo:true,progresso:72,recompensa_gc:80,pessoas:14}),
+   ev({id:"EM-2",nome:"Convergência das Eras",tipo:"MENSAL",escopo:"CRONOMINAS",inicio:m1,fim:mf,alvo:100,coletivo:true,progresso:58,recompensa_gc:80,pessoas:11}),
+   ev({id:"EM-3",nome:"Vigília da Floresta",tipo:"MENSAL",escopo:"ELFOS",inicio:m1,fim:mf,alvo:100,coletivo:true,progresso:81,recompensa_gc:80,pessoas:9}),
+   ev({id:"EV-DEMO-1",nome:"Mandado da Semana",tipo:"SEMANAL",escopo:"GRAMPOMINAS",inicio:seg,fim:sex,alvo:1,ganhadores:9,recompensa_gc:20,criado_por:"Mestre Ferrugem",custo_previsto:280,modelo:"SEMANA_SEM_ERRO"}),
+   ev({id:"EV-D2",nome:"Relâmpago: Hora da Pesagem",tipo:"RELAMPAGO",escopo:"GRAMPOMINAS",inicio:h,fim:h,alvo:100,coletivo:true,progresso:40,recompensa_gc:10,criado_por:"Mestre Ferrugem",custo_previsto:140,modelo:"META_EM_EQUIPE"}),
+   ev({id:"EV-D3",nome:"Mandado da Semana",tipo:"SEMANAL",escopo:"CRONOMINAS",inicio:seg,fim:sex,alvo:3,ganhadores:5,pessoas:11,item:"CAPA_BRASA",criado_por:"Mestre Cronos",modelo:"RELAMPAGO_CAIXAS"}),
+   ev({id:"EV-D4",nome:"Decreto: Fim de Ano Sem Névoa",tipo:"ESPECIAL",escopo:"REINO",inicio:m1,fim:h.slice(0,7)+"-19",alvo:1,coletivo:true,progresso:0,pessoas:34,desconto_pct:10,criado_por:"Fenelon (Chanceler)",modelo:"SEMANA_SEM_ERRO"}),
+   ev({id:"EH-1",nome:"Grande Fundição de "+mn,tipo:"MENSAL",escopo:"GRAMPOMINAS",inicio:a1,fim:ant,alvo:100,coletivo:true,progresso:100,atingido:true,encerrado:true,ganhadores:13,recompensa_gc:80}),
+   ev({id:"EH-2",nome:"Convergência das Eras de "+mn,tipo:"MENSAL",escopo:"CRONOMINAS",inicio:a1,fim:ant,alvo:100,coletivo:true,progresso:91,encerrado:true,pessoas:11}),
+   ev({id:"EH-3",nome:"Mandado da Semana",tipo:"SEMANAL",escopo:"GRAMPOMINAS",inicio:sa,fim:somaD(sa,4),alvo:1,encerrado:true,atingido:true,ganhadores:12,recompensa_gc:20,criado_por:"Mestre Ferrugem",modelo:"SEMANA_SEM_ERRO"}),
+   ev({id:"EH-4",nome:"Relâmpago: Sexta Perfeita",tipo:"RELAMPAGO",escopo:"ELFOS",inicio:somaD(sa,4),fim:somaD(sa,4),alvo:30,encerrado:true,atingido:true,ganhadores:6,pessoas:9,recompensa_gc:15,criado_por:"Mestra Folha",modelo:"RELAMPAGO_CAIXAS"})]}
+window.carregarEvl=carregarEvl=(orig=>async function(){await orig();if(!ON&&EVL&&!EVL.andamento)EVL.andamento=andamentoDemo();if(EVL&&!EVL.andamento)EVL.andamento=[]})(carregarEvl);
+function eventosVivos(){const h=hojeISO(),and=EVL.andamento||[];
+  const ativos=and.filter(e=>e.tipo!=="MENSAL"&&!e.encerrado&&e.fim>=h);
+  (EVL.meus||[]).forEach(m=>{if(m.fim>=h&&!m.encerrado&&!and.some(a=>a.id===m.id))ativos.push({...m,coletivo:false,progresso:0,ganhadores:0,pessoas:EVL.pessoas[m.escopo]||0,novo:true,criado_por:NOMEL[papel]||"Você"})});
+  return ativos.sort((a,b)=>String(a.fim).localeCompare(String(b.fim)))}
+const brasaoMini=window.brasaoMini=g=>`<span style="display:block;width:36px">${INS.desenhar({forma:"escudo",icone:g==="min"?"picareta":g==="gua"?"ampulheta":g==="elf"?"folha":"coroa",grau:"fixo"}).replace("<svg ","<svg width=\"36\" height=\"36\" ")}</span>`;
+function telaEvNovo(){const n=NIV[papel];
+  if(!EVL){carregarEvl().then(()=>{if(aba==="leven")telaLider()});return `<h2 style="margin-top:4px">${icone("chama",FOGOc,20)} Eventos</h2><div class="caixa sub">Carregando os eventos…</div>`}
+  if(EVL.erro)return `<h2 style="margin-top:4px">${icone("chama",FOGOc,20)} Eventos</h2><div class="caixa sub">${EVL.erro}</div>`;
+  const h0=hojeISO(),and=EVL.andamento||[],ativos=eventosVivos();
+  const abas=abinhas(EVS,[["painel","Painel do ciclo"],["ativos",`Ativos ${ativos.length||""}`.trim()],["criar","Criar"],["hist","Histórico"]],"data-evs");
+  let h=`<h2 style="margin-top:4px">${icone("chama",FOGOc,20)} Eventos <small>${n===1?"da sua guilda":"do reino"}</small></h2>${abas}`;
+  if(EVS==="painel"){
+    const mf=fimDoMes(h0),falta=diasAte(mf),mens=and.filter(e=>e.tipo==="MENSAL"&&e.inicio<=h0&&e.fim>=h0);
+    h+=`<div class="caixa"><div class="linha"><b>Ciclo de ${MESES[+h0.slice(5,7)-1]}</b><span class="tag">fecha em ${dataCurta(mf)} · ${falta?`faltam ${falta} dias`:"fecha hoje"}</span></div>
+     <div class="ciclo" style="margin-top:10px">${mens.length?mens.map(e=>{const p=pctEv(e);return `<div class="gu">${brasaoMini(GU_K[e.escopo])}<div class="meio"><b>${escH(e.nome)}</b><div class="sub">${GU_NOME[e.escopo]||e.escopo} · ${progTxt(e)}${e.atingido?" · cumprido":""}</div>${barra(Math.round(p/10),10,"gc",10)}</div><b class="num" style="font-size:18px">${p}%</b></div>`}).join("")
+       :`<div class="sub">Os eventos do mês ainda não apareceram. Eles entram sozinhos no começo do mês e o painel atualiza a cada apuração do motor.</div>`}</div>
+     ${mens.length?`<div class="faixa" style="margin:12px 0 0"><span style="font-size:20px">✦</span><div><b>Festival do Reino</b><div class="sub" style="color:#e6f6d8">Se as provas do mês fecharem, o Festival acontece no mês seguinte. Hoje: ${mens.filter(e=>e.atingido).length} de ${mens.length}.</div></div></div>`:""}</div>
+     ${orcamentoHtml()}
+     <h3 class="h3">Semanas do ciclo <small>mandados de segunda a sexta</small></h3><div class="caixa">`;
+    const m1=h0.slice(0,7)+"-01";let seg=segDaSemana(m1);
+    while(seg<=mf){const sex=somaD(seg,4),de=seg<m1?m1:seg,ate=sex>mf?mf:sex,atual=h0>=seg&&h0<=somaD(seg,6);
+      if(de<=ate){const evs=and.concat(ativos.filter(a=>a.novo)).filter(e=>e.tipo!=="MENSAL"&&e.inicio<=ate&&e.fim>=de);
+        h+=`<div class="semana"><b>${de.slice(8)}–${ate.slice(8)}${atual?`<br><span class="sub" style="font-size:10px">esta</span>`:""}</b><div>${evs.length?evs.map(e=>`<span class="chipe ${chipCls(e.tipo)}">${(TIPOS[e.tipo]||e.tipo).split(" ")[0]} · ${GU_CURTO[e.escopo]||e.escopo}</span>`).join("")
+          :ate<h0?`<span class="sub">Nenhum evento.</span>`:`<span class="sub">Nenhum evento ainda. <button class="btn neutro" style="min-height:30px;font-size:12px;padding:2px 8px" data-evs="criar" data-evsem="${seg}">Criar mandado</button></span>`}</div></div>`}
+      seg=somaD(seg,7)}
+    h+=`</div><p class="nota">Os eventos do mês já vêm prontos e fecham no último dia. Os mandados vão de segunda a sexta. Relâmpagos e decretos são extras: no máximo ${EVL.max_relampagos||2} relâmpagos por guilda ao mesmo tempo.</p>`}
+  else if(EVS==="ativos"){
+    if(!ativos.length)h+=`<div class="caixa sub">Nenhum evento extra rodando agora. <button class="btn neutro" style="min-height:30px;font-size:12px;padding:2px 8px" data-evs="criar">Criar</button></div>`;
+    h+=ativos.map(e=>{const p=pctEv(e),meu=(EVL.meus||[]).some(m=>m.id===e.id);return `<div class="caixa"><div class="linha"><b>${escH(e.nome)}</b><span class="chipe ${chipCls(e.tipo)}">${TIPOS[e.tipo]||e.tipo}</span></div>
+     <div class="sub">${GU_NOME[e.escopo]||e.escopo} · ${dataCurta(e.inicio)}${e.fim!==e.inicio?` a ${dataCurta(e.fim)}`:""}</div><div class="sub">Alvo ${fmt(+e.alvo||0)} ${(MET_EV[e.metrica]||["",""])[0]} · ${recTxt(e)}</div>
+     ${e.novo?`<div class="sub" style="color:#ffe0a0;margin-top:6px">${e.ativo===false?"Aguarda aprovação da classe de cima.":"Criado agora. O progresso aparece na próxima apuração do motor."}</div>`
+       :`<div class="linha" style="margin-top:6px"><div style="flex:1">${barra(Math.round(p/10),10,"gc",10)}</div><b style="color:#ffe08a">${p}%</b></div><div class="sub">${progTxt(e)}</div>`}
+     <div class="linha" style="margin-top:6px"><span class="sub">Criado por ${escH(e.criado_por||"motor")}${+e.custo_previsto?` · reserva ${fmt(+e.custo_previsto)} GC`:""}</span>${meu?`<button class="btn neutro" data-evenc="${e.id}" style="min-height:36px;font-size:14px">Encerrar</button>`:""}</div></div>`}).join("")}
+  else if(EVS==="hist"){const hist=and.filter(e=>e.encerrado||e.fim<h0).sort((a,b)=>String(b.fim).localeCompare(String(a.fim)));
+    if(!hist.length)h+=`<div class="caixa sub">Nenhum evento fechado nos últimos 60 dias.</div>`;
+    h+=hist.map(e=>{const ok=e.atingido||(!e.coletivo&&e.ganhadores>0);return `<div class="caixa item"><div class="meio"><b>${escH(e.nome)}</b><div class="sub">${TIPOS[e.tipo]||e.tipo} · ${GU_NOME[e.escopo]||e.escopo} · ${dataCurta(e.inicio)}${e.fim!==e.inicio?` a ${dataCurta(e.fim)}`:""}</div><div class="sub">${e.coletivo?(e.atingido?"alvo batido":`bateu ${pctEv(e)}% do alvo`):`${e.ganhadores||0} de ${e.pessoas||0} ganharam`} · ${recTxt(e)}</div></div><div class="acao"><span class="tag" style="${ok?"color:#9ae08a;border-color:#6aa05a":"color:#ff9a8a;border-color:#b05050"}">${ok?"cumprido":"não bateu"}</span>${e.tipo!=="MENSAL"&&e.modelo?`<button class="btn neutro" data-evrep="${e.id}" style="min-height:34px;font-size:13px">Repetir</button>`:""}</div></div>`}).join("")}
+  else h+=passoCriar(n);
+  return h}
+let EV_ENV=false;
+function passoCriar(n){if(!EVL_F&&EV_ENV)return `<div class="caixa sub">Criando o evento…</div>`;if(!EVL_F)EVL_F=novoForm();const F=EVL_F,m=EVL.modelos.find(x=>x.id===F.modelo)||EVL.modelos[0]||{},pes=EVL.pessoas[F.escopo]||0;
+  const P=["Modelo","Quando","Alvo","Prêmio","Revisar"];const un=(MET_EV[m.metrica]||["por pessoa"])[0];
+  let h=`<div class="passos">${P.map((p,i)=>`<span class="${i+1<EVP?"ok":i+1===EVP?"eu":""}">${i+1<EVP?"✓":i+1}. ${p}</span>`).join("")}</div><div class="caixa evf">`;
+  if(EVP===1)h+=`<span class="lb">Escolha a regra</span>${EVL.modelos.map(x=>`<button type="button" class="caixa" data-evmod="${x.id}" style="display:block;width:100%;text-align:left;font:inherit;color:var(--tx);cursor:pointer;${F.modelo===x.id?"border-color:#f0c040;background:#3a2e1a":""}"><b>${x.nome}</b><div class="sub">${x.modo==="COLETIVO"?"A equipe junta: se a guilda bater, todos ganham":"Cada pessoa: ganha quem bater sozinho"} · ${(MET_EV[x.metrica]||[x.metrica])[0]}</div></button>`).join("")}
+    ${(EVL.meus_modelos||[]).length?`<span class="lb" style="margin-top:6px">Ou repita um modelo seu</span><div class="op">${EVL.meus_modelos.map(x=>`<button type="button" data-evmeu="${x.id}">${escH(x.nome)}</button>`).join("")}</div>`:""}`;
+  if(EVP===2){const tipos=["RELAMPAGO","SEMANAL","ESPECIAL",...(EVL.pode_mensal?["MENSAL"]:[])];
+    h+=`<div class="campo"><label for="evwNome">Nome do evento</label><input class="inp2" id="evwNome" value="${escH(F.nome)}" placeholder="${escH(m.nome||"")}" maxlength="60"></div>
+     <div class="campo"><span class="lb">Tipo</span><div class="op">${tipos.map(t=>`<button type="button" data-evtipo="${t}" aria-pressed="${F.tipo===t}">${TIPOS[t]}</button>`).join("")}</div><span class="nota">${F.tipo==="SEMANAL"?"O mandado vai de segunda a sexta.":F.tipo==="RELAMPAGO"?`Curto, de algumas horas a 3 dias. No máximo ${EVL.max_relampagos||2} por guilda ao mesmo tempo.`:F.tipo==="MENSAL"?"Evento principal do mês. Só o Chanceler e a Regente.":"Datas especiais e campanhas."}</span></div>
+     <div class="campo"><span class="lb">Alcance</span>${EVL.alcances.length>1?`<div class="op">${EVL.alcances.map(a=>`<button type="button" data-evesc="${a}" aria-pressed="${F.escopo===a}">${GU_CURTO[a]||a} · ${EVL.pessoas[a]||0}</button>`).join("")}</div>`:`<span class="trava">🔒 ${GU_NOME[F.escopo]||F.escopo} · ${pes} ${pes===1?"pessoa":"pessoas"}</span>`}</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="campo"><label for="evwIni">Começa</label><input class="inp2" type="date" id="evwIni" value="${F.inicio}" min="${hojeISO()}"></div><div class="campo"><label for="evwFim">Termina</label><input class="inp2" type="date" id="evwFim" value="${F.fim}" min="${F.inicio}"></div></div>`}
+  if(EVP===3)h+=`<div class="campo"><label for="evwAlvo">Alvo: ${m.nome||""}</label><div style="display:flex;gap:8px;align-items:center"><input class="inp2" type="number" id="evwAlvo" min="1" value="${F.alvo}" style="max-width:120px"><span class="sub">${un}</span></div></div>
+     <div class="sist"><div><span>Quem ganha</span><b>${m.modo==="COLETIVO"?"todos, se a guilda bater":"quem bater sozinho"}</b></div><div><span>Alcance</span><b>${GU_NOME[F.escopo]||F.escopo} · ${pes} pessoas</b></div></div><span class="nota">Um bom alvo fica um pouco acima do normal: difícil, mas possível.</span>`;
+  if(EVP===4)h+=`<div class="campo"><span class="lb">Recompensa</span><div class="op">${[["gc","GC"],["item","Item"],["desc","Desconto"],["conq","Conquista"]].map(([k,t])=>`<button type="button" data-evrec="${k}" aria-pressed="${F.rec===k}">${t}</button>`).join("")}</div></div>
+     ${F.rec==="gc"?`<div style="display:flex;gap:8px;align-items:center"><input class="inp2" type="number" id="evwGc" min="1" value="${F.gc}" style="max-width:120px"><span class="sub">GC por ganhador</span></div>`
+      :F.rec==="item"?`<select class="inp2" id="evwItem">${itensPermitidos().map(i=>`<option value="${i.id}" ${F.item===i.id?"selected":""}>${i.nome} · ${i.rar}${i.tipo==="visual"?" · visual":""}</option>`).join("")}</select><span class="nota">${papel==="sup"?"Mestre da Guilda dá itens comuns e incomuns.":papel==="coo"?"Conselheiro dá até item épico. Lendário é com o Chanceler.":"Chanceler pode dar até item lendário."} Agora dá para premiar com itens visuais também.</span>`
+      :F.rec==="desc"?`<div style="display:flex;gap:8px;align-items:center"><input class="inp2" type="number" id="evwDesc" min="1" max="${EVL.desconto_max||30}" value="${F.desc}" style="max-width:90px"><span class="sub">% na loja (até ${EVL.desconto_max||30}%)</span></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input class="inp2" type="number" id="evwDescD" min="1" max="14" value="${F.descDias}" style="max-width:90px"><span class="sub">dias de desconto (até 14)</span></div>`
+      :`<select class="inp2" id="evwConq">${(EVL.conquistas_de_evento||[]).map(c=>`<option value="${c.id}" ${F.conq===c.id?"selected":""}>${c.nome}</option>`).join("")}</select><span class="nota">Conquista do livro do Reino, com grau único.</span>`}`;
+  if(EVP===5){const custo=custoEvl(),saldo=EVL.saldo,passa=saldo!=null&&custo>saldo;
+    h+=`<div class="sist"><div><span>Nome</span><b>${escH(F.nome||m.nome)}</b></div><div><span>Regra</span><b>${m.nome||""}</b></div><div><span>Tipo</span><b>${TIPOS[F.tipo]}</b></div><div><span>Alcance</span><b>${GU_NOME[F.escopo]||F.escopo} · ${pes} pessoas</b></div><div><span>Período</span><b>${dataBR(F.inicio)} a ${dataBR(F.fim)}</b></div><div><span>Alvo</span><b>${F.alvo} ${un}</b></div><div><span>Prêmio</span><b>${contaEvl().replace(/\.$/,"")}</b></div></div>
+     <div class="caixa custo ${passa?"alerta":"okc"}" style="margin-top:8px"><div class="linha"><span class="rot">Custo máximo</span><b class="num" style="font-size:20px">${fmt(custo)} GC</b></div><div class="sub">${custo?`Se todos os ${pes} ganharem. Fica reservado no orçamento e o que sobrar volta.`:"Não usa orçamento de GC."}</div>${passa?`<div class="sub">Passa do seu saldo (${fmt(saldo)} GC): vai como pedido para a classe de cima e começa quando for aprovado.</div>`:""}</div>
+     <label class="chk" style="display:block;margin-top:8px"><input type="checkbox" id="evwSalvar" ${F.salvar?"checked":""}> Salvar como modelo</label>${F.salvar?`<input class="inp2" id="evwNomeMod" value="${escH(F.nomeModelo)}" placeholder="Nome do modelo" maxlength="60" style="margin-top:6px">`:""}`}
+  h+=`</div><div class="botoes">${EVP>1?`<button class="btn neutro" data-evp="-1">Voltar</button>`:""}<button class="btn ok" data-evp="${EVP<5?1:"fim"}" ${EVL_OCUP?"disabled":""}>${EVP<5?"Próximo":EVL_OCUP?"Criando…":"Criar evento"}</button></div>
+   <div class="semxp" style="margin-top:10px"><b>Evento não dá XP.</b> O XP vem só da meta do dia. A recompensa sai no fechamento da semana.</div>`;
+  return h}
+const semanaDe=iso=>{let i=iso;const ds=diaSem(i);if(ds===6)i=somaD(i,2);else if(ds===0)i=somaD(i,1);return [i,somaD(segDaSemana(i),4)]};
+document.addEventListener("input",e=>{const F=EVL_F;if(!F||!/^evw/.test(e.target.id||""))return;const v=e.target.value,id=e.target.id;
+  if(id==="evwNome")F.nome=v;else if(id==="evwNomeMod")F.nomeModelo=v;else if(id==="evwAlvo")F.alvo=Math.max(1,+v||1);else if(id==="evwGc")F.gc=Math.max(1,+v||1);
+  else if(id==="evwDesc")F.desc=Math.min(EVL.desconto_max||30,Math.max(1,+v||1));else if(id==="evwDescD")F.descDias=Math.min(14,Math.max(1,+v||7))});
+document.addEventListener("change",e=>{const F=EVL_F;if(!F||!/^evw/.test(e.target.id||""))return;const v=e.target.value,id=e.target.id;
+  if(id==="evwItem")F.item=v;else if(id==="evwConq")F.conq=v;else if(id==="evwSalvar"){F.salvar=e.target.checked;telaLider()}
+  else if(id==="evwIni"&&v){F.inicio=v;if(F.tipo==="SEMANAL"){[F.inicio,F.fim]=semanaDe(v)}else if(F.fim<v)F.fim=v;telaLider()}
+  else if(id==="evwFim"&&v){F.fim=v<F.inicio?F.inicio:v;if(F.tipo==="SEMANAL"){const sx=somaD(segDaSemana(F.inicio),4);if(F.fim>sx)F.fim=sx}telaLider()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||aba!=="leven")return;const d=b.dataset;
+  if(d.evs){e.stopImmediatePropagation();EVS=d.evs;if(EVS==="criar"){EVP=1;if(d.evsem&&EVL){EVL_F=novoForm();const [i,f]=semanaDe(d.evsem<hojeISO()?hojeISO():d.evsem);Object.assign(EVL_F,{tipo:"SEMANAL",inicio:i,fim:f})}}telaLider();window.scrollTo(0,0);return}
+  if(d.evmod||d.evmeu){EVP=2;setTimeout(()=>{const F=EVL_F;if(F&&F.tipo==="SEMANAL"){[F.inicio,F.fim]=semanaDe(F.inicio);telaLider()}},0);return}     // o formulário de sempre preenche o resto
+  if(d.evtipo==="SEMANAL"&&EVL_F){[EVL_F.inicio,EVL_F.fim]=semanaDe(EVL_F.inicio<hojeISO()?hojeISO():EVL_F.inicio);return}
+  if(d.evp){e.stopImmediatePropagation();const F=EVL_F;
+    if(d.evp==="1"&&EVP===2){if(F.fim<F.inicio){toast("A data de término vem depois do começo.");return}if(F.tipo==="SEMANAL"&&[0,6].includes(diaSem(F.inicio))){toast("O mandado começa num dia de semana.");return}}
+    if(d.evp==="1"&&EVP===4){if(F.rec==="item"&&!F.item){toast("Escolha o item.");return}if(F.rec==="conq"&&!F.conq){toast("Escolha a conquista.");return}}
+    if(d.evp==="fim"){if(EV_ENV)return;const nm=EVL.meus.length;EV_ENV=true;Promise.resolve(enviarEvl()).finally(()=>{EV_ENV=false;if(EVL_F===null){if(!ON&&EVL.meus.length>nm){const x=EVL.meus[EVL.meus.length-1];EVL.andamento.push({...x,coletivo:false,progresso:0,ganhadores:0,pessoas:EVL.pessoas[x.escopo]||0,encerrado:false,criado_por:NOMEL[papel]||"Você"})}EVS="ativos";EVP=1}if(aba==="leven")telaLider()});return}
+    EVP=Math.max(1,Math.min(5,EVP+ +d.evp));telaLider();window.scrollTo(0,0);return}
+  if(d.evenc&&!ON){e.stopImmediatePropagation();const a=(EVL.andamento||[]).find(x=>x.id===d.evenc),m=EVL.meus.find(x=>x.id===d.evenc);if(a){a.encerrado=true;a.fim=hojeISO()}if(m){m.ativo=false;m.encerrado=true}toast("Evento encerrado. O que já foi conquistado é pago no fechamento da semana (prévia).");telaLider();return}
+  if(d.evrep){e.stopImmediatePropagation();const x=(EVL.andamento||[]).find(q=>q.id===d.evrep);if(!x)return;EVL_F=novoForm();
+    const dias=Math.max(1,diasAte(x.fim)-diasAte(x.inicio)+1),ini=hojeISO();
+    Object.assign(EVL_F,{modelo:EVL.modelos.some(q=>q.id===x.modelo)?x.modelo:EVL_F.modelo,nome:x.nome,tipo:x.tipo,escopo:EVL.alcances.includes(x.escopo)?x.escopo:EVL_F.escopo,alvo:+x.alvo||1,
+      rec:x.item?"item":+x.desconto_pct?"desc":x.conquista?"conq":"gc",gc:+x.recompensa_gc||EVL_F.gc,item:x.item||"",desc:+x.desconto_pct||10,conq:x.conquista||"",inicio:ini,fim:somaD(ini,dias-1)});
+    if(x.tipo==="SEMANAL")[EVL_F.inicio,EVL_F.fim]=semanaDe(ini);
+    EVS="criar";EVP=2;toast("Regra copiada. Confira as datas.");telaLider();return}
+},true);
+
+// ---------- Estandartes da Coroa ----------
+const EST=[["vitoria","Vitória","estrela","A guilda vence o evento do mês","ouro",3],["alianca","Aliança","coracao","As guildas fecham o Festival juntas","bronze",1],["monumento","Monumento","castelo","O monumento da guilda sobe de estágio","prata",2],
+ ["destaque","Destaque","coroa","Sai um Destaque do mês da sua guilda","bronze",1],["maofirme","Mão Firme","selo","O mês fecha sem erro grave","prata",2],["ascensao","Ascensão","subida","Heróis da guilda sobem de faixa","",0]];
+const COR_EST={vitoria:"#b02a3a",alianca:"#2a6ae0",monumento:"#7a5a3a",destaque:"#a860f0",maofirme:"#2e7a4a",ascensao:"#d0723c"};
+function estHtml(){return `<h3 class="h3">${icone("bandeira",OUROc,18)} Estandartes da Coroa <span class="novo-tag">novo</span><small>só honra, sem GC</small></h3>
+  <div class="est-g">${EST.map(([k,t,ic,d,gr0,n])=>{const gr=ON?"":gr0;return `<button class="est ${gr?"":"off"}" data-est="${k}">${INS.desenhar({forma:"flamula",icone:ic,grau:gr||"bronze",brilho:gr==="ouro"})}<b>${t}</b><em>${gr?INS.GNOME[gr]+` · ${n}x`:"ainda não"}</em></button>`}).join("")}</div>
+  <p class="nota">${ON?"Os primeiros estandartes saem no fechamento deste mês. ":""}Ganha quem lidera a guilda quando ela faz bonito. Toque num estandarte conquistado para levá-lo nas costas do seu herói.</p>`}
+window.perfilLider=perfilLider=(orig=>function(){const c=papel;const a=AL[c];a.estandarte=AL_EST[c]||null;return orig()+(NIV[c]<=2?estHtml():"")})(perfilLider);
+const AL_EST=ON?{}:{sup:COR_EST.vitoria};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-est]");if(!b)return;e.stopImmediatePropagation();const k=b.dataset.est,x=EST.find(z=>z[0]===k);
+  if(!x[4]||ON){toast(`${x[1]}: ${x[3]}.`);return}AL_EST[papel]=AL_EST[papel]===COR_EST[k]?null:COR_EST[k];toast(AL_EST[papel]?`Estandarte de ${x[1]} nas costas. ${x[3]}.`:"Estandarte guardado.");telaLider()},true);
+
+// ---------- telaLider com as abas novas ----------
+window.telaLider=telaLider=(orig=>function(){const el=$("t-lider");
+  if(aba==="erros"){el.innerHTML=telaErros();return}
+  if(aba==="leven"){el.innerHTML=telaEvNovo();return}
+  if(aba==="orc"){el.innerHTML=`<h2 style="margin-top:4px">${icone("moeda",OUROc,20)} Orçamentos</h2>${orcamentoHtml()}<div class="caixa sub">Tela de hoje, sem mudança nesta revisão. Aparece a partir do Chanceler.</div>`;return}
+  orig()})(telaLider);
+
+// ---------- regras novas (motor) ----------
+window.abrirRegras=function(){
+  const xpA=p=>p<50?0:p<=100?Math.floor(p*0.2):20+(p-100),xpB=p=>p<50?0:p<=100?Math.floor((p-50)*0.4):20+(p-100),xpH=p=>p<=100?0:p-100;
+  const ps=[40,49,50,60,80,90,100,110,150];
+  $("folha").innerHTML=`<h3>Regras novas do motor</h3>
+  <h3 class="h3">1. XP abaixo da meta</h3>
+  <table class="xpt"><tr><th>% da meta</th><th>hoje</th><th>A</th><th>B (sugiro)</th></tr>${ps.map(p=>`<tr><td>${p}%</td><td>${xpH(p)}</td><td>${xpA(p)}</td><td class="r">${xpB(p)}</td></tr>`).join("")}</table>
+  <p class="nota"><b>A</b> é a proposta do manual: 0,2 XP por ponto da meta, só a partir de 50%. Tem um degrau: quem faz 49% ganha 0 e quem faz 50% ganha 10. <b>B</b> sobe do zero em 50% até 20 XP em 100%, sem degrau, e quem está mais perto da meta ganha mais por ponto. Nos dois, acima da meta continua 1 XP por ponto, e erro grave zera o dia.</p>
+  <h3 class="h3">2. Poderes valem 30 dias</h3><p class="nota" style="margin-top:0">Hoje o poder parado vence em 60 dias. Passa a valer 30 dias completos, contados do dia em que foi ganho. O inventário mostra "vence em X dias" e avisa 5 dias antes.</p>
+  <h3 class="h3">3. Mandado semanal</h3><p class="nota" style="margin-top:0">Vai de segunda a sexta. Sábado e domingo não contam nem atrapalham.</p>
+  <h3 class="h3">4. Cristais da Fonte</h3><p class="nota" style="margin-top:0">Meta cheia passa de 20 para 5 cristais por etapa. Com o x2 da rampa, quem bate 100% recebe 10 cristais em vez de 40. A cotação de cada cristal fica 4 vezes maior, então o GC do dia é o mesmo. O Mestre conta um a um, sem copinho.</p>
+  <table class="xpt"><tr><th>% da meta</th><th>hoje (20)</th><th>novo (5)</th></tr>${[[.8,"16","4"],[.9,"27","6"],[1,"40","10"],[1.5,"50","12"]].map(([f,a,b])=>`<tr><td>${Math.round(f*100)}%</td><td>${a}</td><td class="r">${b}</td></tr>`).join("")}</table>
+  <button class="btn neutro larga" data-ed="cancelar" style="margin-top:8px">Fechar</button>`;abrirModal()};
+
+
+// ---------- selo "Uma iniciativa sosdocs" ----------
+{const c2=document.createElement("style");c2.textContent=`
+#abertura{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,#2a1e3e 0,#141019 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;transition:opacity .5s}
+#abertura .lg{width:min(62vw,250px);image-rendering:pixelated;animation:flut 2.4s ease-in-out infinite}
+#abertura .carga{width:min(60vw,220px);height:14px;background:#120e18;border:3px solid #4a3a52;padding:2px;display:flex;gap:2px}
+#abertura .carga i{flex:1;background:#2c2436}#abertura .carga i.on{background:linear-gradient(#fff0a0 0 35%,#e0a830 35%)}
+#abertura .txt{font-family:"Pixelify Sans",monospace;color:#bba99a;font-size:14px}
+#abertura .selo{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));width:min(52vw,200px);image-rendering:pixelated}
+@keyframes flut{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){#abertura .lg{animation:none}}
+.selo-sos{display:block;margin:18px auto 6px;image-rendering:pixelated;height:auto}
+.selo-sos.p{width:120px;opacity:.9}.selo-sos.m{width:160px}
+`;document.head.appendChild(c2)}
+const seloImg=(t="p")=>`<img class="selo-sos ${t}" src="${SELO_SOS}" alt="Uma iniciativa sosdocs">`;
+window.abrirAbertura=function(){let el=$("abertura");if(el)el.remove();el=document.createElement("div");el.id="abertura";el.setAttribute("role","status");
+  el.innerHTML=`<img class="lg" src="${LOGO_JOGO}" alt="O Reino das Relíquias"><div class="carga">${"<i></i>".repeat(10)}</div><div class="txt">Abrindo os portões do reino…</div><img class="selo" src="${SELO_SOS}" alt="Uma iniciativa sosdocs">`;document.body.appendChild(el);
+  let n=0;const t=setInterval(()=>{n++;el.querySelectorAll(".carga i").forEach((x,i)=>x.classList.toggle("on",i<n));if(n>=10){clearInterval(t);setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),500)},350)}},210)};
+window.telaLogin=telaLogin=(orig=>function(){orig();const el=$("t-login");if(ON){const ex=el.querySelector('[aria-label="Exemplos da prévia"]');if(ex)ex.remove()}el.insertAdjacentHTML("beforeend",seloImg("m"));const t=el.querySelector(".titulo");if(t){const b=t.querySelector("b");if(b)b.outerHTML=`<img src="${LOGO_JOGO}" alt="O Reino das Relíquias" style="width:150px;image-rendering:pixelated;display:block;margin:0 auto 4px">`}})(telaLogin);
+if($("t-login")&&!$("t-login").hidden)telaLogin();
+window.telaHeroi=telaHeroi=(orig=>function(){orig();if(heroiSub==="perfil"||heroiSub==="manual")$("t-heroi").insertAdjacentHTML("beforeend",seloImg(heroiSub==="manual"?"m":"p"))})(telaHeroi);
+
+// ---------- barra da prévia: o que mudou ----------
+const pv=document.querySelector(".previa");if(pv){const d=document.createElement("div");d.style.cssText="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding:6px 0;border-top:2px solid #3a2e44";
+  d.innerHTML=`<span style="color:#ffe08a">Revisão 01/12 · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","erros","Erros (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu Mais (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rev],[data-regras],[data-abertura]");if(!b)return;e.stopImmediatePropagation();if("abertura" in b.dataset){abrirAbertura();return}
+  if("regras" in b.dataset){abrirRegras();return}
+  const [p,a]=b.dataset.rev.split("|");const pb=document.querySelector(`.previa [data-papel="${p}"]`);if(pb)pb.click();
+  setTimeout(()=>{if(p==="op"){if(a==="heroi"){heroiSub="inv"}const nb=document.querySelector(`#nav [data-aba="${a}"]`);if(nb)nb.click()}else{aba=a;if(a==="erros")EF.sub=p==="coo"?"cont":"lancar";if(a==="pesa"){try{PES_SUB="mic"}catch(_){}}telaLider();navegar();if(p==="ger")abrirMais()}window.scrollTo(0,0)},60)},true);
+try{tudo()}catch(err){console.error(err)}
+abrirAbertura();
+})();
+
 </script>
