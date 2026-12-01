@@ -3555,12 +3555,12 @@ for(const k in MIC_ET){MIC_ET[k].por_meta=5;MIC_ET[k].nome_cor=(CRIS[k]||[])[3]?
 // ---------- hierarquia cumulativa e "Mais" ----------
 const NIV={sup:1,coo:2,chn:3,ger:4};
 const FERR=()=>[
- ["linicio","Início","casa",1],["aprov","Aprovações","balanca",1],["erros","Erros","espada",1],["leven","Eventos","chama",1],
- ["pesa","Pesagem e cristais","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],
+ ["linicio","Início","casa",1],["aprov","Aprovações","balanca",1],["erros","Contestações","espada",1],["leven","Eventos","chama",1],
+ ["pesa","Pesagem","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],
  ["itens","Itens","presente",2],["orc","Orçamentos","moeda",3],["veto","Veto","balanca",4]];
 const NOMEN={1:"Mestre",2:"Conselheiro",3:"Chanceler",4:"Regente"};
 window.navegar=navegar=(orig=>function(){if(papel==="op"){orig();return}
-  const prim=["linicio","aprov","erros","leven"];const todas=FERR().filter(f=>f[3]<=NIV[papel]);
+  const prim=["linicio","aprov","pesa","leven"];const todas=FERR().filter(f=>f[3]<=NIV[papel]);
   const itens=[...prim.map(k=>todas.find(f=>f[0]===k)),["mais","Mais","estrela"]];
   const naMais=!prim.includes(aba);
   $("nav").innerHTML=itens.map(([k,t,ic])=>{const cur=k==="mais"?naMais:aba===k;return `<button data-aba="${k}" ${cur?'aria-current="page"':""}>${icone(ic,cur?{a:"#fff0a0",b:"#f0c040",c:"#b8842a",r:"#d04a3a"}:CINZAc,22)}${k==="mais"&&naMais?(todas.find(f=>f[0]===aba)||[0,"Mais"])[1].split(" ")[0]:t}</button>`}).join("");
@@ -3605,11 +3605,11 @@ function caixaVista(){
 function carregarErros(){if(!ON)return;
   if(EF.sub==="hist"&&ELANC===null){ELANC=false;api("errosLancados").then(r=>{ELANC=r.erros||[]}).catch(er=>{ELANC=[];toast(er.message)}).finally(()=>{if(aba==="erros")telaLider()})}
   if(ECONT===null){ECONT=false;api("pendentes").then(r=>{ECONT=r.contestacoes||[]}).catch(()=>{ECONT=[]}).finally(()=>{if(aba==="erros")telaLider()})}}
-function telaErros(){const n=NIV[papel];carregarErros();const cx=caixaVista();const tipos=cx?cx.tipos:[];
+function telaErros(){const n=NIV[papel];EF.sub="cont";carregarErros();const cx=caixaVista();const tipos=cx?cx.tipos:[];
   const sug=(tipos.find(t=>t[0]===EF.tipo)||[0,"l"])[1];const gv=EF.grav||sug;
   const conts=ON?(Array.isArray(ECONT)?ECONT:[]):CONT;
-  const abas=abinhas(EF.sub,[["lancar","Lançar"],["cont",`Contestações ${conts.length||""}`.trim()],["hist","Lançados"]],"data-esub");
-  let h=`<h2 style="margin-top:4px">${icone("espada",FOGOc,20)} Erros <span class="novo-tag">novo</span><small>${n===1?"da sua guilda":"de todo o reino"}</small></h2>${abas}`;
+  const abas=`<div class="caixa sub" style="border-color:#6a5470">Os erros são lançados no <b>AppSheet</b>, na tabela Report Erros. O jogo lê de lá a cada apuração: desconto de quem fez e recompensa de quem achou. Aqui ficam as contestações.</div><h3 class="h3">Contestações ${conts.length?`<small>${conts.length} esperando</small>`:""}</h3>`;
+  let h=`<h2 style="margin-top:4px">${icone("espada",FOGOc,20)} Erros e contestações<small>${n===1?"da sua guilda":"de todo o reino"}</small></h2>${abas}`;
   if(EF.sub==="lancar"){
     const achouNome=cx?((cx.ops.find(o=>o[0]===EF.achou)||[0,""])[1]):"";
     h+=`<div class="caixa sub" style="border-color:#6a5470">O operador que acha um erro avisa você. Só a liderança lança, para nada ficar sem registro nem ser lançado duas vezes.</div>
@@ -3848,7 +3848,7 @@ window.telaHeroi=telaHeroi=(orig=>function(){orig();if(heroiSub==="perfil"||hero
 
 // ---------- barra da prévia: o que mudou ----------
 const pv=document.querySelector(".previa");if(pv){const d=document.createElement("div");d.style.cssText="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding:6px 0;border-top:2px solid #3a2e44";
-  d.innerHTML=`<span style="color:#ffe08a">Revisão 01/12 · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","erros","Erros (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu Mais (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
+  d.innerHTML=`<span style="color:#ffe08a">Revisão 01/12 · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","pesa","Pesagem (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu Mais (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rev],[data-regras],[data-abertura]");if(!b)return;e.stopImmediatePropagation();if("abertura" in b.dataset){abrirAbertura();return}
   if("regras" in b.dataset){abrirRegras();return}
   const [p,a]=b.dataset.rev.split("|");const pb=document.querySelector(`.previa [data-papel="${p}"]`);if(pb)pb.click();
