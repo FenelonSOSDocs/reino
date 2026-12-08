@@ -1646,7 +1646,7 @@ function telaInicio(){
   <div class="caixa recep" data-fx="receptaculo">${frasco(r.pct,58)}<div class="meio"><div class="linha"><b style="font-size:17px">${r.preenchido} de ${r.capacidade} GC</b><span class="tag">${r.pct}%</span></div>${barra(r.preenchido,r.capacidade,"gc",14)}<div class="sub" style="margin-top:4px">O GC liberado enche o receptáculo. O pagamento sai no fechamento da semana, ou na hora se ele encher antes.</div>${J.aguarda?`<div class="sub" style="color:#c8b8a8">+${J.aguarda} GC de bônus esperando a etapa seguinte. Ainda não entram aqui.</div>`:""}<div class="sub">Capacidade do tier ${r.tier}: ${r.capacidade} GC. Cresce +50 a cada tier.</div></div></div>`})()}
   <h2>${icone("sino",OUROc,20)} Avisos <small>toque para abrir</small></h2>
   <div class="caixa" style="padding:4px 8px 8px">${AVISOS_J.length?"":`<div class="sub" style="padding:6px">Nenhum aviso por enquanto.</div>`}${AVISOS_J.map(a=>`<button class="aviso ${a.sob?"sobrio":""}" data-fx="${a.k}">${SFX.icone(a.ic,26,a.sob?null:undefined)}<span><b>${a.t}</b><span class="sub">${a.d}</span></span></button>`).join("")}</div>
-  ${(()=>{const ev=eventos()[0];return `<h2>${icone("chama",FOGOc,20)} Evento do mês</h2><div class="caixa"><div class="linha"><b style="font-size:18px">${ev.nome}</b><span class="sub">fecha no fim do mês</span></div><div style="margin:8px 0">${contador(ev)}</div>${metaHtml(ev.metas[0])}${ev.metas[1]?`<div style="margin-top:6px">${metaHtml(ev.metas[1])}</div>`:""}<div class="sub" style="margin:6px 0 8px">${ON?`${ev.premioEquipe} Seus benefícios do mês: ${beneficios().filter(x=>x[3]>=x[4]).length} de ${beneficios().length} encaminhados.`:"Se a guilda bater as duas: 10% na loja nos 7 primeiros dias do mês seguinte. Seus benefícios do mês: 2 de 5 garantidos, 3 pendentes."}</div>${(()=>{const x=eventos().find((e,k)=>k>0&&!e.reino);return x?`<div class="caixa" style="margin:0 0 8px;padding:7px 9px;background:var(--card2)"><div class="linha"><b style="font-size:14px">Próximo extra: ${x.nome}</b><span class="tag">${x.selo}</span></div><div class="sub">${x.desc}</div></div>`:""})()}<button class="btn ok larga" data-aba="eventos">Ver eventos</button></div>`})()}
+  ${(()=>{const ev=eventos()[0];if(!ev)return "";return `<h2>${icone("chama",FOGOc,20)} Evento do mês</h2><div class="caixa"><div class="linha"><b style="font-size:18px">${ev.nome}</b><span class="sub">fecha no fim do mês</span></div><div style="margin:8px 0">${contador(ev)}</div>${metaHtml(ev.metas[0])}${ev.metas[1]?`<div style="margin-top:6px">${metaHtml(ev.metas[1])}</div>`:""}<div class="sub" style="margin:6px 0 8px">${ON?`${ev.premioEquipe} Seus benefícios do mês: ${beneficios().filter(x=>x[3]>=x[4]).length} de ${beneficios().length} encaminhados.`:"Se a guilda bater as duas: 10% na loja nos 7 primeiros dias do mês seguinte. Seus benefícios do mês: 2 de 5 garantidos, 3 pendentes."}</div>${(()=>{const x=eventos().find((e,k)=>k>0&&!e.reino);return x?`<div class="caixa" style="margin:0 0 8px;padding:7px 9px;background:var(--card2)"><div class="linha"><b style="font-size:14px">Próximo extra: ${x.nome}</b><span class="tag">${x.selo}</span></div><div class="sub">${x.desc}</div></div>`:""})()}<button class="btn ok larga" data-aba="eventos">Ver eventos</button></div>`})()}
   ${ON?"":`<h2>${icone("chama",FOGOc,20)} Combos</h2>
   <div class="caixa">
     <div class="linha"><span>Sequência perfeita</span><span class="sub">${J.seq} de 10 caixas sem erro</span></div>${barra(J.seq,10,"gc",10)}
@@ -3028,7 +3028,7 @@ function efeitosNovos(nots){let vistos=[];try{vistos=JSON.parse(localStorage.get
    else if(/conquist/i.test(t))SFX.media({ico:"trofeu",cor:"#5a9ae8",icoCor:"#5a9ae8",rot:"CONQUISTA",tit:"Nova conquista",txt:t,s:"jingle"});
    else if(/aprovad/i.test(t))SFX.media({ico:"pocao",cor:"#8a5ad0",icoCor:"#8a5ad0",rot:"PEDIDO APROVADO",tit:"Aprovado",txt:t,s:"aprovado"});
    else SFX.pequena({ico:icoNot(t),cor:"#e8b04a",tit:novos.length>1?`${novos.length} avisos novos`:"Aviso novo",txt:t,s:/GC|fechad/i.test(t)?["moeda",3]:"plim"})},600)}
-function aplicarLoja(l){LOJA_SRV=l;CATALOGO.length=0;l.itens.forEach(it=>CATALOGO.push({id:it.id,nome:ac(it.nome),desc:(DESC_LOJA[it.id]||""),tier:it.tier,gc:it.preco_original,preco:it.preco,qtd:it.restante_mes,usados:0,liberado:it.liberado,nivel:it.nivel_necessario}));
+function aplicarLoja(l){LOJA_SRV=l;CATALOGO.length=0;l.itens.forEach(it=>CATALOGO.push({id:it.id,nome:ac(it.nome),desc:(it.descricao||DESC_LOJA[it.id]||""),tier:it.tier,gc:it.preco_original,preco:it.preco,qtd:it.restante_mes,usados:0,liberado:it.liberado,nivel:it.nivel_necessario}));
   DESCONTO.pct=l.desconto||0;DESCONTO.motivo="Desconto ativo para você";DESCONTO.ate="o fim do desconto";if(typeof l.gc==="number")J.gc=l.gc}
 const DESC_LOJA={DOCE:"Um doce da cantina",LANCHE:"Lanche na cantina",BRASAO:"Brasão da guilda com seu nome",CANECA:"Caneca com a arte da guilda",CAMISETA:"Camiseta com o brasão",MINIATURA:"Seu herói impresso em 3D",LENDARIO:"Peça lendária impressa em 3D"};
 let GLORIA_SRV=null;
@@ -3180,7 +3180,7 @@ document.addEventListener("input",e=>{const i=e.target;if(!i.closest||!i.closest
 const _telaInicioBase=telaInicio;telaInicio=function(){_telaInicioBase();const pd=ON&&SRV&&SRV.saldo&&+SRV.saldo.pendencia;
   if(pd>0){const el=$("t-inicio");const alvo=el.querySelector(".grade2");const h=`<div class="caixa" style="border-color:#b05050"><div class="linha"><span class="rot">Pendência</span><b class="num" style="font-size:18px">${fmt(pd)} GC</b></div><div class="sub">Uma decisão foi vetada pela Regente. Esse valor sai dos seus próximos ganhos. O saldo nunca fica negativo.</div></div>`;alvo?alvo.insertAdjacentHTML("afterend",h):el.insertAdjacentHTML("afterbegin",h)}};
 
-if(ON)iniciarOnline();else tudo();
+/* BOOT: a abertura roda no fim do script da revisao */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script>
@@ -3255,6 +3255,23 @@ const css=`
 .xpt td.r{color:#ffe08a}
 .cris{display:flex;flex-wrap:wrap;gap:1px;margin:4px 0}
 .rev-bar{position:sticky;top:0}
+.baixo.gav{flex-direction:column;padding:0 6px calc(6px + env(safe-area-inset-bottom));transition:transform .22s ease}
+.baixo.gav .puxa{flex:none;min-height:0;padding:6px 0 2px;gap:3px;width:100%}
+.baixo.gav .puxa span{display:block;width:44px;height:5px;background:#6a5a7a;border:1px solid #0e0b12}
+.baixo.gav .puxa em{font-style:normal;font-size:10px;color:var(--mu);font-family:system-ui,sans-serif}
+.baixo.gav .gav-l{display:flex}
+.baixo.gav .gav-l button{flex:1;font:inherit;font-size:12px;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0;min-height:50px}
+.baixo.gav .gav-l button[aria-current=page]{color:#ffe08a}
+.baixo.gav .gav-c{max-height:0;overflow:hidden;transition:max-height .25s ease,padding .25s;padding:0 4px}
+.baixo.gav.aberta .gav-c{max-height:70vh;overflow:auto;padding:6px 4px 10px;border-bottom:3px solid #0e0b12;margin-bottom:4px}
+.baixo.gav.aberta{box-shadow:0 -20px 40px #000a}
+.baixo.gav.arrastando .gav-c{transition:none}
+.baixo.gav.arrastando:not(.aberta) .gav-c{max-height:var(--gv,0px);padding:6px 4px 10px}
+.baixo.gav.arrastando.aberta{transform:translateX(-50%) translateY(var(--arr,0px))}
+.baixo.gav .mais-g button{background:var(--card);border:3px solid var(--bd);color:var(--tx);font-size:12px;min-height:72px;padding:8px 4px;flex:none}
+.baixo.gav .mais-g button[aria-current=page]{border-color:#a07a30;background:#3a2e1a}
+.baixo.gav .gav-c .selo-sos{display:block;margin:10px auto 0}
+
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
@@ -3559,12 +3576,27 @@ const FERR=()=>[
  ["pesa","Pesagem","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],
  ["itens","Itens","presente",2],["orc","Orçamentos","moeda",3],["veto","Veto","balanca",4]];
 const NOMEN={1:"Mestre",2:"Conselheiro",3:"Chanceler",4:"Regente"};
-window.navegar=navegar=(orig=>function(){if(papel==="op"){orig();return}
-  const prim=["linicio","aprov","pesa","leven"];const todas=FERR().filter(f=>f[3]<=NIV[papel]);
-  const itens=[...prim.map(k=>todas.find(f=>f[0]===k)),["mais","Mais","estrela"]];
-  const naMais=!prim.includes(aba);
-  $("nav").innerHTML=itens.map(([k,t,ic])=>{const cur=k==="mais"?naMais:aba===k;return `<button data-aba="${k}" ${cur?'aria-current="page"':""}>${icone(ic,cur?{a:"#fff0a0",b:"#f0c040",c:"#b8842a",r:"#d04a3a"}:CINZAc,22)}${k==="mais"&&naMais?(todas.find(f=>f[0]===aba)||[0,"Mais"])[1].split(" ")[0]:t}</button>`}).join("");
+// menu da liderança: 5 atalhos embaixo; deslizar para cima (ou tocar na alça) abre a gaveta com todas as ferramentas
+const NAV_PRIM=["linicio","aprov","pesa","leven","resg"];let GAV=false;
+const icCur=c=>c?{a:"#fff0a0",b:"#f0c040",c:"#b8842a",r:"#d04a3a"}:CINZAc;
+window.navegar=navegar=(orig=>function(){const nav=$("nav");if(papel==="op"){nav.classList.remove("gav");nav.style.removeProperty("--gh");orig();return}
+  const n=NIV[papel],todas=FERR().filter(f=>f[3]<=n),prim=NAV_PRIM.map(k=>todas.find(f=>f[0]===k)).filter(Boolean),resto=todas.filter(f=>!NAV_PRIM.includes(f[0]));
+  const fora=!NAV_PRIM.includes(aba),atual=todas.find(f=>f[0]===aba);
+  nav.classList.add("gav");nav.classList.toggle("aberta",GAV);
+  nav.innerHTML=`<button class="puxa" data-gav="1" aria-expanded="${GAV}" aria-label="${GAV?"Fechar":"Abrir"} todas as ferramentas"><span></span><em>${GAV?"deslize para baixo para fechar":fora&&atual?`você está em ${atual[1]} · deslize para cima`:"deslize para cima para mais ferramentas"}</em></button>
+   <div class="gav-c" ${GAV?"":"inert"}><div class="escada">${[1,2,3,4].map(i=>`<span class="${i===n?"eu":""}">${NOMEN[i]}</span>`).join("")}</div>
+    <div class="mais-g">${resto.map(([k,t,ic,lv])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':""}>${icone(ic,aba===k?OUROc:OUROc,24)}${t}<em>${lv===1?"todos":"desde "+NOMEN[lv]}</em></button>`).join("")}</div>
+    ${seloImg()}</div>
+   <div class="gav-l">${prim.map(([k,t,ic])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':""}>${icone(ic,icCur(aba===k),22)}${t.split(" ")[0]}</button>`).join("")}</div>`;
   for(const k of ["inicio","eventos","loja","heroi","guilda","painel"])$("t-"+k).hidden=true;$("t-lider").hidden=false})(navegar);
+function gaveta(on){GAV=on;navegar()}
+{let y0=null,t0=0,arr=0;const nav=()=>$("nav");
+ document.addEventListener("touchstart",e=>{const n=nav();if(!n||!n.classList.contains("gav")||!n.contains(e.target))return;y0=e.touches[0].clientY;t0=Date.now();arr=0},{passive:true});
+ document.addEventListener("touchmove",e=>{if(y0===null)return;arr=e.touches[0].clientY-y0;const n=nav();if(GAV)n.style.setProperty("--arr",Math.round(Math.max(0,arr))+"px");else n.style.setProperty("--gv",Math.round(Math.max(0,-arr))+"px");n.classList.add("arrastando")},{passive:true});
+ document.addEventListener("touchend",()=>{if(y0===null)return;const n=nav();n.classList.remove("arrastando");n.style.removeProperty("--arr");n.style.removeProperty("--gv");const rap=Math.abs(arr)/(Date.now()-t0||1)>.4;
+   if(!GAV&&(arr<-50||(rap&&arr<-20)))gaveta(true);else if(GAV&&(arr>50||(rap&&arr>20)))gaveta(false);y0=null},{passive:true});
+ document.addEventListener("click",e=>{if(!GAV)return;const n=nav();if(n&&!n.contains(e.target))gaveta(false)},true)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gav]");if(!b)return;e.stopImmediatePropagation();gaveta(!GAV)},true);
 function abrirMais(){const todas=FERR();const n=NIV[papel];
   $("folha").innerHTML=`<h3>Ferramentas</h3>
   <div class="escada">${[1,2,3,4].map(i=>`<span class="${i===n?"eu":""}">${NOMEN[i]}</span>`).join("")}</div>
@@ -3573,7 +3605,8 @@ function abrirMais(){const todas=FERR();const n=NIV[papel];
   ${todas.filter(f=>f[3]>n).length?`<h3 class="h3" style="margin-top:10px">Nas classes de cima</h3><div class="mais-g">${todas.filter(f=>f[3]>n).map(([k,t,ic,lv])=>`<button disabled style="opacity:.45">${icone(ic,CINZAc,24)}${t}<em>${NOMEN[lv]}</em></button>`).join("")}</div>`:""}
   <button class="btn neutro larga" data-ed="cancelar" style="margin-top:12px">Fechar</button>`;abrirModal()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-aba]");if(!b||papel==="op")return;
-  if(b.dataset.aba==="mais"){e.stopImmediatePropagation();abrirMais();return}
+  if(b.dataset.aba==="mais"){e.stopImmediatePropagation();gaveta(true);return}
+  if(GAV)GAV=false;
   if(["erros","orc"].includes(b.dataset.aba)||b.closest("#folha")){e.stopImmediatePropagation();fecharModal();aba=b.dataset.aba;telaLider();navegar();window.scrollTo(0,0)}},true);
 
 // ---------- aba Erros ----------
@@ -3841,20 +3874,301 @@ window.abrirRegras=function(){
 const seloImg=(t="p")=>`<img class="selo-sos ${t}" src="${SELO_SOS}" alt="Uma iniciativa sosdocs">`;
 window.abrirAbertura=function(){let el=$("abertura");if(el)el.remove();el=document.createElement("div");el.id="abertura";el.setAttribute("role","status");
   el.innerHTML=`<img class="lg" src="${LOGO_JOGO}" alt="O Reino das Relíquias"><div class="carga">${"<i></i>".repeat(10)}</div><div class="txt">Abrindo os portões do reino…</div><img class="selo" src="${SELO_SOS}" alt="Uma iniciativa sosdocs">`;document.body.appendChild(el);
-  let n=0;const t=setInterval(()=>{n++;el.querySelectorAll(".carga i").forEach((x,i)=>x.classList.toggle("on",i<n));if(n>=10){clearInterval(t);setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),500)},350)}},210)};
+  // a barra anda sozinha até 8 de 10 e espera o app ficar pronto (o herói carregado); na prévia, ou já pronto, completa logo
+  let n=0,t0=Date.now();const txt=el.querySelector(".txt");
+  const t=setInterval(()=>{const pronto=!ON||(typeof ABERT_PRONTA!=="undefined"&&ABERT_PRONTA);
+    if(n<8||(pronto&&Date.now()-t0>700))n++;
+    if(!pronto&&Date.now()-t0>2500)txt.textContent="Buscando o seu herói…";
+    el.querySelectorAll(".carga i").forEach((x,i)=>x.classList.toggle("on",i<n));
+    if(n>=10){clearInterval(t);setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),400)},200)}},ON?120:210)};
 window.telaLogin=telaLogin=(orig=>function(){orig();const el=$("t-login");if(ON){const ex=el.querySelector('[aria-label="Exemplos da prévia"]');if(ex)ex.remove()}el.insertAdjacentHTML("beforeend",seloImg("m"));const t=el.querySelector(".titulo");if(t){const b=t.querySelector("b");if(b)b.outerHTML=`<img src="${LOGO_JOGO}" alt="O Reino das Relíquias" style="width:150px;image-rendering:pixelated;display:block;margin:0 auto 4px">`}})(telaLogin);
 if($("t-login")&&!$("t-login").hidden)telaLogin();
 window.telaHeroi=telaHeroi=(orig=>function(){orig();if(heroiSub==="perfil"||heroiSub==="manual")$("t-heroi").insertAdjacentHTML("beforeend",seloImg(heroiSub==="manual"?"m":"p"))})(telaHeroi);
 
 // ---------- barra da prévia: o que mudou ----------
 const pv=document.querySelector(".previa");if(pv){const d=document.createElement("div");d.style.cssText="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding:6px 0;border-top:2px solid #3a2e44";
-  d.innerHTML=`<span style="color:#ffe08a">Revisão 01/12 · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","pesa","Pesagem (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu Mais (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
+  d.innerHTML=`<span style="color:#ffe08a">Revisão · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","linicio","Menu deslizante (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","resg","Prêmios da loja (Chanceler)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu aberto (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rev],[data-regras],[data-abertura]");if(!b)return;e.stopImmediatePropagation();if("abertura" in b.dataset){abrirAbertura();return}
   if("regras" in b.dataset){abrirRegras();return}
   const [p,a]=b.dataset.rev.split("|");const pb=document.querySelector(`.previa [data-papel="${p}"]`);if(pb)pb.click();
-  setTimeout(()=>{if(p==="op"){if(a==="heroi"){heroiSub="inv"}const nb=document.querySelector(`#nav [data-aba="${a}"]`);if(nb)nb.click()}else{aba=a;if(a==="erros")EF.sub=p==="coo"?"cont":"lancar";if(a==="pesa"){try{PES_SUB="mic"}catch(_){}}telaLider();navegar();if(p==="ger")abrirMais()}window.scrollTo(0,0)},60)},true);
-try{tudo()}catch(err){console.error(err)}
+  setTimeout(()=>{if(p==="op"){if(a==="heroi"){heroiSub="inv"}const nb=document.querySelector(`#nav [data-aba="${a}"]`);if(nb)nb.click()}else{aba=a;if(a==="erros")EF.sub=p==="coo"?"cont":"lancar";if(a==="pesa"){try{PES_SUB="mic"}catch(_){}}if(a==="resg"&&p==="chn"){sub="estoque";PREM=null;PREM_ED=null}telaLider();navegar();if(p==="ger")gaveta(true)}window.scrollTo(0,0)},60)},true);
+// ---------- velocidade (08/12) ----------
+// 1) abre na hora com a última cópia guardada no celular e atualiza por trás;
+// 2) depois de uma ação, a resposta aparece na hora e o resto atualiza em segundo plano;
+// 3) a abertura é 1 pedido só (pacote = estado + manual + pendências + guilda).
+// Ações que mexem em saldo ou estoque (resgate, pagamento, aprovação) continuam esperando o servidor confirmar.
+const SNAP_K="reinoSnap1",MAN_K="reinoManual1";
+const tkMarca=()=>TOKEN?TOKEN.slice(-16):"";
+const lerJSON=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const gravarJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function lerSnap(){const s=lerJSON(SNAP_K);return s&&s.tk===tkMarca()&&s.p&&Date.now()-s.t<7*864e5?s:null}
+function salvarSnap(p){if(!TOKEN)return;const c={...p};delete c.manual;if(!gravarJSON(SNAP_K,{tk:tkMarca(),t:Date.now(),p:c})){delete c.guilda;gravarJSON(SNAP_K,{tk:tkMarca(),t:Date.now(),p:c})}}
+function manualSalvo(){const m=lerJSON(MAN_K);return m&&m.tk===tkMarca()?m:null}
+const PRE={};                       // respostas que já vieram no pacote: a próxima chamada dessas ações usa a resposta sem ir ao servidor
+const api0=api;
+window.api=api=function(acao,dados){if(PRE[acao]&&(!dados||!Object.keys(dados).length)){const r=PRE[acao];delete PRE[acao];return Promise.resolve(r)}return api0(acao,dados)};
+let PACOTE_OK=true,ULTIMA_ATUALIZ=0,RECARREGANDO=null;
+async function buscarPacote(){const m=manualSalvo(),precisaManual=!m||Date.now()-m.t>12*3600e3;
+  if(PACOTE_OK){try{const p=await api0("pacote",{manual:precisaManual,guilda:true});if(p.manual)gravarJSON(MAN_K,{tk:tkMarca(),t:Date.now(),r:p.manual});else if(m)p.manual=m.r;return p}
+    catch(e){if(!/desconhecida/i.test(e.message))throw e;PACOTE_OK=false}}
+  // servidor antigo, sem "pacote": os pedidos vão juntos, ao mesmo tempo
+  const e=await api0("estado");const lider=e.jogador&&e.jogador.lider;
+  const [man,pend,gui]=await Promise.all([precisaManual?api0("manual").catch(()=>null):Promise.resolve(m&&m.r),lider?api0("pendentes").catch(()=>null):Promise.resolve(null),api0("guilda").catch(()=>null)]);
+  if(man&&precisaManual)gravarJSON(MAN_K,{tk:tkMarca(),t:Date.now(),r:man});
+  return {...e,manual:man,pendentes_lista:pend,guilda:gui}}
+async function aplicarPacote(p){aplicarEstado(p);
+  if(p.manual){PRE.manual=p.manual;await carregarManual()}
+  if(papel!=="op"&&p.pendentes_lista){PRE.pendentes=p.pendentes_lista;try{await recarregarLider()}catch(e){}}
+  if(p.guilda)PRE.guilda=p.guilda;
+  try{tudo()}catch(e){console.error(e)}
+  carregarGuilda()}
+window.recarregar=recarregar=function(silencioso){if(!ON||!TOKEN)return Promise.resolve();
+  if(RECARREGANDO)return RECARREGANDO;
+  RECARREGANDO=(async()=>{try{const p=await buscarPacote();salvarSnap(p);await aplicarPacote(p);ULTIMA_ATUALIZ=Date.now()}catch(err){if(!silencioso)toast(err.message)}finally{RECARREGANDO=null}})();
+  return RECARREGANDO};
+// a ação já foi confirmada pelo servidor quando chega aqui: mostra o resultado na hora e atualiza o resto por trás
+window.depois=depois=async function(msg,fx){if(msg)toast(msg);if(fx){try{fx()}catch(e){console.error(e)}}recarregar(true)};
+window.sairSessao=sairSessao=(orig=>function(){try{localStorage.removeItem(SNAP_K);localStorage.removeItem(MAN_K)}catch(e){}orig()})(sairSessao);
+let ABERT_PRONTA=false;const prontoAbertura=()=>{ABERT_PRONTA=true};
+window.iniciarOnline=iniciarOnline=async function(){document.querySelector(".previa").hidden=true;
+  if(!TOKEN){abrirLogin();prontoAbertura();return}
+  if(!$("abertura")&&ABERT_PRONTA){ABERT_PRONTA=false;abrirAbertura()}
+  const s=lerSnap();let mostrou=false;
+  if(s){try{const m=manualSalvo();await aplicarPacote(m?{...s.p,manual:m.r}:s.p);try{sairLogin()}catch(e){console.error(e)}mostrou=true;prontoAbertura()}catch(e){console.error(e)}}
+  if(!mostrou){passoLogin="carregando";logado=false;document.querySelector(".cel").classList.add("entrando");$("t-login").hidden=false;telaLogin()}
+  try{const p=await buscarPacote();salvarSnap(p);await aplicarPacote(p);ULTIMA_ATUALIZ=Date.now();if(!mostrou)sairLogin()}
+  catch(err){if(!mostrou&&TOKEN){passoLogin="erro";ERRO_INI=err.message;telaLogin()}else if(mostrou)toast("Sem conexão agora. Mostrando os dados de "+new Date(s.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".")}
+  prontoAbertura()};
+// voltar ao app: atualiza por trás, no máximo 1 vez por minuto; e a cada 5 min com o app aberto
+setInterval(()=>{if(ON&&logado&&!document.hidden)recarregar(true)},5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(ON&&!document.hidden&&logado&&Date.now()-ULTIMA_ATUALIZ>60e3)recarregar(true)});
+
+// ---- prêmios da loja (08/12): Chanceler e Regente criam e editam; Mestre e Conselheiro só veem o estoque ----
+let PREM=null,PREM_ED=null,PREM_OCUP=false;
+function premiosDemo(){return CATALOGO.map(it=>({id:it.id,nome:it.nome,descricao:it.desc||"",tier:it.tier,nivel_necessario:it.tier*10,preco_gc:it.gc,qtd_mes:it.qtd,saiu_no_mes:it.usados||0,restante_mes:Math.max(0,it.qtd-(it.usados||0)),ativo:it.ativo!==false}))}
+async function carregarPremios(){if(!ON){PREM=premiosDemo();return}
+  try{const r=await api("premios");PREM=r.premios}catch(e){PREM=[];toast(e.message)}}
+function formPremio(p){const n=!p.id;return `<div class="caixa" style="border-color:#a07a30">
+  <b>${n?"Novo prêmio":"Editar: "+escH(ac(p.nome))}</b>
+  <div class="campo"><label for="pmNome">Nome</label><input class="inp2" id="pmNome" maxlength="60" value="${escH(p.nome||"")}" placeholder="Ex.: Garrafa térmica"></div>
+  <div class="campo"><label for="pmDesc">Descrição curta</label><input class="inp2" id="pmDesc" maxlength="120" value="${escH(p.descricao||"")}" placeholder="Ex.: Garrafa com o brasão da guilda"></div>
+  <div class="grade2"><div class="campo"><label for="pmTier">Tier</label><select class="inp2" id="pmTier">${Array.from({length:11},(_,i)=>`<option value="${i}" ${+p.tier===i?"selected":""}>Tier ${i} · nível ${i*10}</option>`).join("")}</select></div>
+   <div class="campo"><label for="pmPreco">Preço (GC)</label><input class="inp2" id="pmPreco" inputmode="numeric" value="${p.preco_gc??""}" placeholder="Ex.: 250"></div></div>
+  <div class="grade2"><div class="campo"><label for="pmQtd">Estoque por mês</label><input class="inp2" id="pmQtd" inputmode="numeric" value="${p.qtd_mes??""}" placeholder="Ex.: 10"></div>
+   <div class="campo"><label for="pmAtivo">Na loja</label><select class="inp2" id="pmAtivo"><option value="1" ${p.ativo!==false?"selected":""}>Sim, aparece</option><option value="0" ${p.ativo===false?"selected":""}>Não, escondido</option></select></div></div>
+  ${n?"":`<div class="sub" style="margin:2px 0 6px">Este mês já saíram ${p.saiu_no_mes}. Se baixar o estoque para menos que isso, o prêmio fica esgotado até o dia 1.</div>`}
+  <div class="botoes" style="margin-top:6px"><button class="btn neutro" data-pmcancel>Cancelar</button><button class="btn ok" data-pmsalvar ${PREM_OCUP?"disabled":""}>${PREM_OCUP?"Salvando…":"Salvar"}</button></div></div>`}
+function telaEstoque(){const pode=NIV[papel]>=3;if(!PREM){carregarPremios().then(()=>{if(aba==="resg"&&sub==="estoque")telaLider()});return `<div class="caixa sub">Carregando os prêmios…</div>`}
+  let h=`<p class="nota" style="margin-bottom:8px">O estoque é por mês e volta ao valor cheio no dia 1. ${pode?"Você pode criar e editar qualquer prêmio, de qualquer tier. A mudança vale na hora, também para quem estiver resgatando.":"Só o Chanceler e a Regente criam ou editam prêmios."}</div>`;
+  if(pode&&PREM_ED==="novo")h+=formPremio({tier:0,ativo:true});
+  h+=PREM.map(p=>{if(pode&&PREM_ED===p.id)return formPremio(p);
+    const it={id:p.id,nome:ac(p.nome),desc:p.descricao||DESC_LOJA[p.id]||"",tier:p.tier},r=p.restante_mes;
+    return `<div class="caixa item" style="${p.ativo===false?"opacity:.55":""}"><div class="ic" style="width:52px;height:52px">${iconeItem(it,36)}</div><div class="meio"><b>${it.nome}</b>${it.desc?`<div class="sub">${escH(it.desc)}</div>`:""}<div class="sub">Tier ${p.tier} (nível ${p.tier*10}) · ${p.preco_gc} GC · ${r} de ${p.qtd_mes} no mês</div>${p.ativo===false?`<span class="tag">fora da loja</span>`:barra(r,p.qtd_mes||1,r?"gc":"",10)}</div>${pode?`<div class="acao"><button class="btn neutro" data-pmeditar="${p.id}">Editar</button></div>`:""}</div>`}).join("");
+  if(pode&&PREM_ED!=="novo")h+=`<button class="btn ok larga" data-pmnovo>Novo prêmio</button>`;return h}
+window.telaResgL=telaResgL=function(){const c=papel,temEst=NIV[c]>=2;if(sub==="estoque"&&!temEst)sub="novos";
+  let h=`<h2 style="margin-top:4px">${icone("presente",{a:"#f6d28a",b:"#c88a50",c:"#946036",r:"#d04a3a"},20)} Resgates</h2>
+  <div class="abinhas" role="tablist">${[["novos",`A entregar (${RESG.length})`],["entregues",`Entregues (${RESG_E.length})`],...(temEst?[["estoque",NIV[c]>=3?"Prêmios":"Estoque"]]:[])].map(([k,t])=>`<button role="tab" data-sub="${k}" aria-selected="${sub===k}">${t}</button>`).join("")}</div>`;
+  if(sub==="novos")h+=RESG.length?RESG.map(r=>`<div class="caixa item"><div class="ic" style="width:52px;height:52px">${iconeItem(CATALOGO.find(x=>x.nome===r.item)||{nome:r.item,desc:""},36)}</div><div class="meio"><b>${r.item}</b><div class="sub">${r.quem} · ${r.quando}</div><div class="sub">Debitado na hora. Falta entregar.</div></div><div class="acao"><button class="btn ok" data-entregue="${r.id}">Entregue</button><button class="btn neutro" data-pedirest="${r.id}" style="font-size:12px">Pedir estorno</button></div></div>`).join(""):`<div class="caixa sub">Tudo entregue.</div>`;
+  if(sub==="entregues")h+=RESG_E.length?RESG_E.map(r=>`<div class="caixa item"><div class="ic" style="width:52px;height:52px">${iconeItem(CATALOGO.find(x=>x.nome===r.item)||{nome:r.item,desc:""},36)}</div><div class="meio"><b>${r.item}</b><div class="sub">${r.quem} · ${r.quando}</div><div class="sub">Entregue por ${r.por}</div></div>${icone("estrela",OUROc,18)}</div>`).join(""):`<div class="caixa sub">Nada entregue ainda.</div>`;
+  if(sub==="estoque")h+=telaEstoque();
+  else h+=`<p class="nota">Se não der para entregar, o Mestre pede o estorno. O Conselheiro aprova, o GC volta e o item volta ao estoque.</p>`;return h};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-pmeditar],[data-pmnovo],[data-pmcancel],[data-pmsalvar]");if(!b)return;e.stopImmediatePropagation();const d=b.dataset;
+  if(d.pmeditar!==undefined){PREM_ED=d.pmeditar;telaLider();const f=$("pmNome");if(f){f.scrollIntoView({block:"center"});f.focus()}return}
+  if(d.pmnovo!==undefined){PREM_ED="novo";telaLider();const f=$("pmNome");if(f){f.scrollIntoView({block:"center"});f.focus()}return}
+  if(d.pmcancel!==undefined){PREM_ED=null;telaLider();return}
+  if(PREM_OCUP)return;
+  const v=id=>($(id)||{}).value,p={nome:String(v("pmNome")||"").trim(),descricao:String(v("pmDesc")||"").trim(),tier:+v("pmTier"),preco_gc:Math.trunc(+v("pmPreco")),qtd_mes:Math.trunc(+v("pmQtd")),ativo:v("pmAtivo")==="1"};
+  if(PREM_ED!=="novo")p.id=PREM_ED;
+  if(!p.nome){toast("Dê um nome ao prêmio.");return}if(!(p.preco_gc>0)){toast("O preço precisa ser maior que zero.");return}if(!(p.qtd_mes>=0)||v("pmQtd")===""){toast("Informe o estoque por mês.");return}
+  if(!ON){const ant=PREM.find(x=>x.id===p.id);if(ant)Object.assign(ant,p,{restante_mes:Math.max(0,p.qtd_mes-ant.saiu_no_mes)});else PREM.push({...p,id:"NOVO_"+Date.now(),saiu_no_mes:0,restante_mes:p.qtd_mes});
+    const ci=CATALOGO.find(x=>x.id===p.id);if(ci)Object.assign(ci,{nome:p.nome,desc:p.descricao,tier:p.tier,gc:p.preco_gc,qtd:p.qtd_mes,ativo:p.ativo});
+    PREM_ED=null;telaLider();toast(ant?"Prêmio atualizado (prévia).":"Prêmio criado (prévia).");return}
+  PREM_OCUP=true;b.disabled=true;b.textContent="Salvando…";
+  try{const r=await api("salvarPremio",{premio:p});PREM_ED=null;PREM_OCUP=false;await carregarPremios();telaLider();toast(r.mensagem||"Salvo.")}
+  catch(err){PREM_OCUP=false;b.disabled=false;b.textContent="Salvar";toast(err.message)}},true);
+document.addEventListener("click",e=>{const b=e.target.closest('[data-sub="estoque"]');if(b){PREM=null;PREM_ED=null}},true);
+
+// sem evento do mês no servidor (motor ainda não rodou no dia 1, por exemplo): mostra o do mês zerado, sem quebrar as telas
+(function(){const orig=eventosSrv;window.eventosSrv=eventosSrv=function(){let o=[];try{o=orig()}catch(e){console.error(e)}
+  if(!o.some(e=>e.semanal)){const g=A.guilda,nm=(MONUMENTO[g]||["",""])[1]||"Evento do mês",fm=fimMes();
+    o.unshift({id:"MES_AGUARDA",nome:nm,ic:"chama",selo:"Este mês",tipo:`Evento do mês · ${(GUILDA[g]||{}).nome||""}`,fim:fm,semanal:true,desc:"O evento do mês aparece aqui assim que o motor fizer a primeira contagem.",
+      metas:[{rot:"Meta da guilda no mês",v:0,m:100,u:"%"}],premioEquipe:"O prêmio do mês aparece após a primeira contagem.",regras:["Começa no dia 1 e fecha no último dia do mês."]})}
+  return o}})();
 abrirAbertura();
+if(ON)iniciarOnline();else{try{tudo()}catch(err){console.error(err)}}
 })();
+
+// ===== Cristais da Fonte em 3 cores por origem (08/12, Fenelon) =====
+// vermelho = trabalho do dia (a parte base), laranja = bônus da meta (o que a rampa acrescenta),
+// azul = presente da liderança (eventos, missões, destaques). Todos pesam igual (100 = 12,39 g) e valem
+// o mesmo GC por grama. A etapa de Impressão entra nos Guardiões do Tempo como "Gravação de Runas".
+const CR_COR={VERMELHO:["#ff9a8a","#d83a3a","#8a1a1a","Cristal vermelho"],LARANJA:["#ffd08a","#f08a24","#9a4a10","Cristal laranja"],AZUL:["#a8d0ff","#3a78d8","#1a3a8a","Cristal azul"]};
+const CR_PESO=0.1239,CR_MAX_AZUIS=50;
+const CR_ETAPAS=["SEGREGACAO","INVENTARIO_IMPRESSAO","INVENTARIO_CADASTRO","CONTROLE_QUALIDADE","CONFERENCIA"];
+const CR_PIX=["...a...","..aab..",".aabbc.","aabbbcc","abbbbcc",".bbbcc.","..bcc..","...c..."];
+window.micSvg=micSvg=function(k,t=14){const c=CR_COR[k]||(CR_ETAPAS.includes(k)?CR_COR.VERMELHO:["#fff","#ccc","#888"]);let r="";CR_PIX.forEach((l,y)=>[...l].forEach((ch,x)=>{const f=ch==="a"?c[0]:ch==="b"?c[1]:ch==="c"?c[2]:null;if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));r+=`<rect x="2" y="2" width="1" height="1" fill="#ffffff"/>`;
+  return `<svg width="${t*7/8}" height="${t}" viewBox="0 0 7 8" shape-rendering="crispEdges" style="vertical-align:middle" aria-hidden="true">${r}</svg>`};
+(function(){const novo={};CR_ETAPAS.forEach(k=>{novo[k]=MIC_ET[k]||{guilda:"CRONOMINAS",nome:"Gravação de Runas",un:"documentos",u:"doc",meta:400}});
+  novo.INVENTARIO_IMPRESSAO={...novo.INVENTARIO_IMPRESSAO,guilda:"CRONOMINAS",nome:"Gravação de Runas",un:"documentos",u:"doc",meta:novo.INVENTARIO_IMPRESSAO.meta||400};
+  CR_ETAPAS.forEach(k=>Object.assign(novo[k],{cor:CR_COR.VERMELHO[1],nome_cor:"vermelho",por_meta:5,rampa:novo[k].rampa||80,mult:novo[k].mult||2,peso_g:novo[k].peso_g||CR_PESO,meta_provisoria:novo[k].meta_provisoria||0}));
+  MIC_ET=novo})();
+const crSvg=(c,s)=>micSvg(c,s||14);
+const crN=(n,c)=>`<span class="crn">${crSvg(c,14)}<b>${fmt(+n||0)}</b></span>`;
+const crPal=(n,c)=>{const nm={VERMELHO:["vermelho","vermelhos"],LARANJA:["laranja","laranjas"],AZUL:["azul","azuis"]}[c];return `${fmt(+n||0)} ${(+n===1?nm[0]:nm[1])}`};
+const crFila=(n,c,max)=>{n=+n||0;max=max||20;return crSvg(c,12).repeat(Math.min(n,max))+(n>max?`<small> +${n-max}</small>`:"")};
+const crMetaTxt=m=>(Math.round((+m||0)*10)/10).toLocaleString("pt-BR");
+
+// cálculo da prévia: o mesmo do motor (vermelhos = parte base, laranjas = bônus)
+const _micCalcCr=micCalc;micCalc=function(qtd,g){const c=_micCalcCr(qtd,g);c.etapas.forEach(e=>{e.vermelhos=e.base;e.laranjas=e.bonus});return c};
+const _MIC_DEMO_Cr=MIC_DEMO;MIC_DEMO=function(gus){const r=_MIC_DEMO_Cr(gus);
+  if(gus.includes("CRONOMINAS")){[["Bento",{INVENTARIO_IMPRESSAO:380},"m"],["Clara",{INVENTARIO_IMPRESSAO:410},"f"]].forEach(([n,q,sx],i)=>{const c=micCalc(q,"CRONOMINAS");r.jogadores.push({jogador:n.toLowerCase()+"@demo",nome:n,guilda:"CRONOMINAS",sexo:sx,etapa:i,...c,qtd:q,pendente:[],pago:null,azuis_hoje:[]})})}
+  r.jogadores.forEach((j,i)=>{j.azuis_hoje=j.azuis_hoje||(i===2?[{qtd:5,motivo:"Destaque da semana",por:"Mestre Cronos"}]:[]);(j.pendente||[]).forEach(p=>{if(p.vermelhos==null){p.vermelhos=p.qtd;p.laranjas=0}})});return r};
+
+// o que falta entregar, por cor
+function crDe(j){if(j.a_pagar_cor&&!j.pago)return {v:+j.a_pagar_cor.vermelhos||0,l:+j.a_pagar_cor.laranjas||0};if(j.pago&&ON)return {v:0,l:0};
+  let v=0,l=0;(j.etapas||[]).forEach(e=>{v+=+(e.vermelhos!=null?e.vermelhos:e.base)||0;l+=+(e.laranjas!=null?e.laranjas:e.bonus)||0});
+  (j.pendente||[]).forEach(p=>{v+=+(p.vermelhos!=null?p.vermelhos:p.qtd)||0;l+=+p.laranjas||0});return {v,l}}
+function crPagos(j){if(!j.pago)return null;if(j.pago.vermelhos!=null)return {v:+j.pago.vermelhos||0,l:+j.pago.laranjas||0};const t=crDe({...j,pago:null,a_pagar_cor:null});return t}
+
+let AZ_SEL=null,AZ_QTD=5,AZ_MOT="",AZ_OCUP=false;
+const AZ_MOTIVOS=["Evento do mês","Missão cumprida","Destaque da semana","Ajudou um colega"];
+
+window.telaMic=telaMic=function(){if(!MIC){carregarMic().then(()=>{if(aba==="pesa"&&PES_SUB==="mic")telaLider()});return `<div class="caixa sub">Calculando os cristais do turno…</div>`}
+  if(MIC.erro)return `<div class="caixa sub">${MIC.erro}</div>`;
+  const gus=[...new Set(MIC.jogadores.map(j=>j.guilda))];if(!gus.length)return `<div class="caixa sub">Ninguém no seu alcance recebe cristais. Os cristais são dos Guardiões do Tempo e das Sentinelas.</div>`;
+  if(!gus.includes(MIC_GU))MIC_GU=gus[0];const ets=etsDe(MIC_GU),js=MIC.jogadores.filter(j=>j.guilda===MIC_GU);
+  let fv=0,fl=0;js.filter(j=>!j.pago).forEach(j=>{const c=crDe(j);fv+=c.v;fl+=c.l});const pg=js.filter(j=>j.pago).length;
+  const regra=`<details class="caixa regra"><summary>Como o app calcula</summary>
+   <p class="nota">A meta cheia de cada etapa vale ${MIC_ET[ets[0]].por_meta} cristais ${crSvg("VERMELHO",12)}. Abaixo da meta é proporcional, sempre arredondando para baixo. De ${MIC_ET[ets[0]].rampa}% a 100% da meta entra o bônus ${crSvg("LARANJA",12)}, que sobe aos poucos até dobrar na meta. O que passa da meta paga mais vermelhos. Os azuis ${crSvg("AZUL",12)} são da liderança e não entram nessa conta.</p>
+   <table class="rampa"><tr><th>Etapa</th><th>80%</th><th>90%</th><th>100%</th><th>150%</th></tr>${ets.map(k=>`<tr><td>${MIC_ET[k].nome}</td>${[.8,.9,1,1.5].map(f=>{const t=micPaga(k,f),v=Math.floor(MIC_ET[k].por_meta*f+1e-9);return `<td>${v}${crSvg("VERMELHO",10)}${t-v>0?` ${t-v}${crSvg("LARANJA",10)}`:""}</td>`}).join("")}</tr>`).join("")}</table>
+   <p class="nota" style="margin:0">Quem define esses números é o Chanceler, em “Definição dos cristais”.</p></details>`;
+  return `${gus.length>1?`<div class="op" style="margin-bottom:8px">${gus.map(g=>`<button type="button" data-micgu="${g}" aria-pressed="${g===MIC_GU}">${GU_NOME[g]||g}</button>`).join("")}</div>`:""}
+  <p class="nota" style="margin:0 0 8px">O app calcula tudo pela produção de hoje no AppSheet. No fim do turno, separe os cristais, conte um a um, entregue e marque como pago.</p>
+  <h3 class="h3">Separe de uma vez <small>só o que falta pagar</small></h3>
+  <div class="mcores"><div class="caixa mcor"><span class="t">${crSvg("VERMELHO",18)}<b>Vermelhos</b></span><span class="sub">trabalho do dia</span><span class="n">${fmt(fv)}</span></div>
+   <div class="caixa mcor"><span class="t">${crSvg("LARANJA",18)}<b>Laranjas</b></span><span class="sub">bônus da meta</span><span class="n">${fmt(fl)}</span></div></div>
+  <div class="caixa linha" style="gap:8px"><span class="sub" style="white-space:nowrap">${pg} de ${js.length} pagos</span><div class="barra2" style="flex:1"><span style="width:${js.length?pg/js.length*100:0}%"></span></div></div>
+  ${regra}
+  <div class="linha" style="margin:12px 0 8px"><h3 class="h3" style="margin:0">Por pessoa <small>${GU_NOME[MIC_GU]}</small></h3><button class="btn ok" data-micpagar="*" ${pg===js.length||MIC_OCUP?"disabled":""}>${pg===js.length?"Todos pagos":"Pagar todos"}</button></div>
+  ${js.map(j=>{const c=j.pago?crPagos(j):crDe(j),pd=(j.pendente||[]).length,az=j.azuis_hoje||[],tem=(c.v+c.l)>0;
+    return `<div class="caixa mpes ${j.pago?"pago":""}"><div class="rosto">${rostoMic(j)}</div><div class="meio"><b class="nm">${j.nome}</b>
+     <div class="lin">${(j.etapas||[]).map(e=>`<span>${MIC_ET[e.etapa].nome}: ${fmt(e.qtd)} de ${crMetaTxt(e.meta)} ${MIC_ET[e.etapa].un}, ${e.pct}%</span><span>${e.vermelhos!=null?e.vermelhos:e.base} ${crSvg("VERMELHO",12)}</span>`).join("")}
+      ${(j.etapas||[]).filter(e=>(e.laranjas!=null?e.laranjas:e.bonus)>0).map(e=>`<span>Bônus da meta (${xTxt(j.mult)})</span><span>+${e.laranjas!=null?e.laranjas:e.bonus} ${crSvg("LARANJA",12)}</span>`).join("")}
+      ${(j.pendente||[]).map(p=>`<span>Pendente${p.data?` de ${dataCurta(p.data)}`:" de ontem"}</span><span>+${p.vermelhos!=null?p.vermelhos:p.qtd} ${crSvg("VERMELHO",12)}${+p.laranjas?` +${p.laranjas} ${crSvg("LARANJA",12)}`:""}</span>`).join("")}
+      ${az.map(a=>`<span>${a.motivo}${a.por?` · ${a.por}`:""}</span><span>+${a.qtd} ${crSvg("AZUL",12)}</span>`).join("")}</div>
+     <div class="tags">${j.comecou===false?`<span class="tg pend">ainda não entrou no app</span>`:""}<span class="tg ${j.pct>=100?"ok":j.mult>1?"pend":"no"}">${j.pct>=100?`meta batida · ${j.pct}%`:j.mult>1?`na rampa · ${j.pct}%`:`meta ${j.pct}%`}</span>${pd?`<span class="tg pend">${j.pendente.some(p=>p.motivo==="LANCADO_DEPOIS")?"lançado depois no AppSheet":"não pago ontem"}</span>`:""}</div>
+     <div class="tot">${tem?`<span class="c">${crSvg("VERMELHO",16)}<b>${c.v}</b></span>${c.l?`<span class="c">${crSvg("LARANJA",16)}<b>${c.l}</b></span>`:""}`:`<span class="sub">${j.pago?"":"nada do turno"}</span>`}
+     ${j.pago?`<span class="feito">✓ pago${/\d{2}:\d{2}/.test(String(j.pago.hora||j.pago.em_hora||j.pago.em))?` às ${horaDe(j.pago.hora||j.pago.em_hora||j.pago.em)}`:""}${j.pago.por?` por ${j.pago.por}`:""}</span>${j.pago.minha||j.pago.pode_desfazer?`<button class="btn neutro" data-micdesf="${j.jogador}">Desfazer</button>`:""}`:`<button class="btn ok" data-micpagar="${j.jogador}" ${MIC_OCUP||!tem?"disabled":""}>Pago</button>`}
+     <button class="btn neutro" data-azsel="${j.jogador}" aria-expanded="${AZ_SEL===j.jogador}">${crSvg("AZUL",14)} Dar azuis</button></div>
+     ${AZ_SEL===j.jogador?azForm(j):""}</div></div>`}).join("")}
+  <p class="nota">O que não for marcado como pago no fim do turno, ou que alguém lançar mais tarde no AppSheet, aparece no dia seguinte como pendente. Os azuis entram no vidrinho junto com os outros e viram GC na mesma pesagem.</p>`};
+
+function azForm(j){return `<div class="azf"><div class="sub" style="margin-bottom:6px">${crSvg("AZUL",14)} Cristais azuis para ${j.nome.split(" ")[0]}: entregue na mão e registre aqui.</div>
+  <label class="rot" for="azQtd">Quantos</label><div class="linha" style="gap:6px;justify-content:flex-start"><button type="button" class="btn neutro" data-azmenos="1" aria-label="Menos um">−</button><input class="inp" id="azQtd" type="number" inputmode="numeric" min="1" max="${CR_MAX_AZUIS}" value="${AZ_QTD}" style="width:70px;text-align:center"><button type="button" class="btn neutro" data-azmais="1" aria-label="Mais um">+</button></div>
+  <label class="rot" for="azMot" style="display:block;margin-top:8px">Motivo</label>
+  <div class="op" style="flex-wrap:wrap;margin-bottom:6px">${AZ_MOTIVOS.map(m=>`<button type="button" data-azmot="${m}" aria-pressed="${AZ_MOT===m}">${m}</button>`).join("")}</div>
+  <input class="inp" id="azMot" style="width:100%" maxlength="80" placeholder="Ex.: venceu o Relâmpago da Guilda" value="${AZ_MOT.replace(/"/g,"&quot;")}">
+  <button class="btn ok larga" data-azdar="${j.jogador}" style="margin-top:8px" ${AZ_OCUP?"disabled":""}>${AZ_OCUP?"Registrando…":`Entregar ${AZ_QTD} ${AZ_QTD===1?"azul":"azuis"}`}</button></div>`}
+
+async function azDar(id){const j=MIC.jogadores.find(x=>x.jogador===id),q=Math.round(+AZ_QTD||0),mot=String(AZ_MOT||"").trim();
+  if(!(q>=1&&q<=CR_MAX_AZUIS)){toast(`De 1 a ${CR_MAX_AZUIS} cristais azuis.`);return}if(!mot){toast("Escreva o motivo dos azuis.");return}
+  if(!ON){(j.azuis_hoje=j.azuis_hoje||[]).push({qtd:q,motivo:mot,por:NOMEL[papel]});AZ_SEL=null;AZ_MOT="";toast(`${j.nome}: ${q} ${q===1?"cristal azul":"cristais azuis"} (prévia).`);telaLider();return}
+  AZ_OCUP=true;telaLider();
+  try{const r=await api("darAzuis",{jogador:id,qtd:q,motivo:mot});toast(r.mensagem||`${j.nome}: ${q} azuis.`);AZ_SEL=null;AZ_MOT="";await carregarMic()}catch(e){toast(e.message)}finally{AZ_OCUP=false;if(aba==="pesa")telaLider()}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.azsel){AZ_SEL=AZ_SEL===d.azsel?null:d.azsel;AZ_QTD=5;AZ_MOT="";const y=window.scrollY;telaLider();window.scrollTo(0,y);const i=$("azQtd");i&&i.focus({preventScroll:true})}
+  else if(d.azmot){AZ_MOT=d.azmot;const y=window.scrollY;telaLider();window.scrollTo(0,y)}
+  else if(d.azmais||d.azmenos){AZ_QTD=Math.max(1,Math.min(CR_MAX_AZUIS,(+AZ_QTD||0)+(d.azmais?1:-1)));const y=window.scrollY;telaLider();window.scrollTo(0,y)}
+  else if(d.azdar)azDar(d.azdar)});
+document.addEventListener("input",e=>{if(e.target.id==="azQtd"){AZ_QTD=Math.max(1,Math.min(CR_MAX_AZUIS,Math.round(+e.target.value||1)));const b=document.querySelector("[data-azdar]");if(b)b.textContent=`Entregar ${AZ_QTD} ${AZ_QTD===1?"azul":"azuis"}`}
+  if(e.target.id==="azMot")AZ_MOT=e.target.value});
+
+// ---- definição dos cristais (Chanceler e Regente): números por etapa, meta provisória e peso ----
+window.carregarMicCfg=carregarMicCfg=async function(){if(!ON){MIC_CFG={historico:MIC_CFG&&MIC_CFG.historico||[{desde:"2026-12-09",texto:"Cristais em 3 cores: 5 por meta cheia, 0,1239 g cada, 1 cristal = 1 GC.",quem:"Fenelon"}]};
+    MIC_ET.INVENTARIO_IMPRESSAO.meta_as=null;MIC_ET.INVENTARIO_IMPRESSAO.media=367.5;CR_ETAPAS.filter(k=>k!=="INVENTARIO_IMPRESSAO").forEach(k=>{MIC_ET[k].meta_as=MIC_ET[k].meta});return}
+  try{const r=await api("configMicangas");MIC_AMANHA=r.amanha||null;MIC_PODE=r.pode_mudar;const hist=[];
+    (r.etapas||[]).forEach(c=>{const v=c.vigente||{},a=c.agendada||null,b=a||v;MIC_ET[c.etapa]={...(MIC_ET[c.etapa]||{}),guilda:c.guilda||(MIC_ET[c.etapa]||{}).guilda,nome:c.nome_etapa||(MIC_ET[c.etapa]||{}).nome,un:c.unidade||(MIC_ET[c.etapa]||{}).un,
+      por_meta:+b.por_meta||5,rampa:+b.rampa||80,mult:+b.mult||2,peso_g:+b.peso_g||0,meta_provisoria:+b.meta_provisoria||0,cor:CR_COR.VERMELHO[1],nome_cor:"vermelho",
+      desde:MIC_AMANHA||hojeISO(),agendada:a,meta_as:c.meta_appsheet,media:c.media_14_dias};
+      (c.historico||[]).forEach(h=>hist.push({...h,etapa:c.etapa}))});
+    hist.sort((a,b)=>String(a.desde)<String(b.desde)?1:-1);MIC_CFG={historico:hist}}catch(e){MIC_CFG={erro:e.message}}};
+function crMetaUsada(e){if(+e.meta_as>0)return `Meta do AppSheet: <b>${crMetaTxt(e.meta_as)} ${e.un}</b>. A provisória só vale sem ela.`;
+  if(+e.meta_provisoria>0)return `Sem meta no AppSheet: vale a provisória de <b>${crMetaTxt(e.meta_provisoria)} ${e.un}</b>.`;
+  return `Sem meta no AppSheet: vale a média dos últimos 14 dias${e.media!=null?`, hoje <b>${crMetaTxt(e.media)} ${e.un}</b> por pessoa`:""}. Deixe 0 para continuar assim.`}
+window.telaMicCfg=telaMicCfg=function(){if(!MIC_CFG){carregarMicCfg().then(()=>{if(aba==="pesa"&&PES_SUB==="micfg")telaLider()});return `<div class="caixa sub">Carregando a definição…</div>`}
+  if(MIC_CFG.erro)return `<div class="caixa sub">${MIC_CFG.erro}</div>`;
+  const peso=MIC_ET[CR_ETAPAS[0]].peso_g||CR_PESO,amanha=MIC_AMANHA||(()=>{const x=new Date();x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)})(),d0=MIC_ET[CR_ETAPAS[0]].desde,desde=d0&&String(d0)>=amanha?d0:amanha;
+  return `<p class="nota" style="margin:0 0 8px">Só o Chanceler e a Regente mudam. A mudança vale a partir da data escolhida, e o que já foi pago não muda. As cores não mudam por etapa: ${crSvg("VERMELHO",12)} é o trabalho, ${crSvg("LARANJA",12)} é o bônus da meta e ${crSvg("AZUL",12)} é o presente da liderança.</p>
+  <form id="micCfgForm" novalidate>
+   <div class="caixa mcfg"><div class="t">${crSvg("VERMELHO",20)}<b>Todos os cristais</b></div><div class="g4">
+    <label>Peso de 1 cristal (g)<input class="inp" type="number" inputmode="decimal" min="0" step="0.0001" data-mcpeso="1" value="${peso}"></label>
+    <label>Vale a partir de<input class="inp" type="date" data-mcdesde="1" value="${desde}" min="${amanha}"></label></div>
+    <div class="sub">100 cristais pesam ${(peso*100).toLocaleString("pt-BR",{maximumFractionDigits:2})} g. A pesagem confere o vidrinho com o que foi pago: acima de 110%, o excesso vai para análise do Conselheiro. O valor em GC por grama fica na Bolsa de valores.</div></div>
+   ${MIC_GUS.map(g=>`<h3 class="h3">${GU_NOME[g]}</h3>`+etsDe(g).map(k=>{const e=MIC_ET[k];return `<div class="caixa mcfg"><div class="t"><b>${e.nome}</b><span class="sub">meta em ${e.un}</span></div>
+    <div class="g4"><label>Cristais por meta cheia<input class="inp" type="number" min="1" data-mcp="${k}|por_meta" value="${e.por_meta}"></label>
+    <label>Início do bônus (%)<input class="inp" type="number" min="0" max="99" step="5" data-mcp="${k}|rampa" value="${e.rampa}"></label>
+    <label>Multiplicador na meta<input class="inp" type="number" min="1" max="5" step="0.5" data-mcp="${k}|mult" value="${e.mult}"></label>
+    <label>Meta provisória (${e.u||e.un})<input class="inp" type="number" min="0" step="1" data-mcp="${k}|meta_provisoria" value="${e.meta_provisoria||0}"></label></div>
+    <div class="sub">${crMetaUsada(e)}</div>
+    ${e.agendada?`<div class="sub" style="color:#ffe08a">Já agendado para ${dataCurta(e.agendada.desde)}: ${e.agendada.por_meta} por meta, bônus de ${e.agendada.rampa}%, ${xTxt(+e.agendada.mult)}${+e.agendada.meta_provisoria?`, meta provisória ${crMetaTxt(e.agendada.meta_provisoria)}`:""}.</div>`:""}
+    <div class="sub">Com isso: 80% dá ${micPaga(k,.8)}, 90% dá ${micPaga(k,.9)}, 100% dá ${micPaga(k,1)} e 150% dá ${micPaga(k,1.5)} cristais.</div></div>`}).join("")).join("")}
+   <label class="rot" for="micMot" style="display:block;margin-top:6px">Motivo (vai para o histórico e para o aviso)</label><input class="inp" id="micMot" style="width:100%" maxlength="120" placeholder="Ex.: meta provisória da Gravação de Runas">
+   <button class="btn ok larga" type="submit" style="margin-top:10px" ${MIC_OCUP?"disabled":""}>${MIC_OCUP?"Salvando…":"Salvar definição"}</button><p class="nota" role="status">${MIC_CFG_MSG}</p></form>
+  <h3 class="h3">Histórico</h3><div class="caixa">${(MIC_CFG.historico||[]).map(h=>`<div class="lp"><span class="sub">${dataCurta(h.desde)}</span><span>${h.texto||[h.etapa&&(MIC_ET[h.etapa]||{}).nome,h.motivo].filter(Boolean).join(": ")}${h.por_meta?` <span class="sub">(${h.por_meta} por meta, bônus de ${h.rampa}%, ${xTxt(+h.mult)}${+h.meta_provisoria?`, meta provisória ${crMetaTxt(h.meta_provisoria)}`:""})</span>`:""}</span><b>${h.quem||""}</b></div>`).join("")||`<div class="sub">Sem mudanças ainda.</div>`}</div>`};
+document.addEventListener("change",e=>{const t=e.target,y=window.scrollY;
+  if(t.dataset.mcp){const [k,c]=t.dataset.mcp.split("|"),v=+t.value||0,E=MIC_ET[k];
+    E[c]=c==="meta_provisoria"?Math.max(0,v):c==="rampa"?Math.max(0,Math.min(99,v)):c==="mult"?Math.max(1,Math.min(5,v)):Math.max(1,Math.round(v));MIC_MUD.add(k)}
+  else if(t.dataset.mcpeso){const v=Math.max(0,+String(t.value).replace(",",".")||0);CR_ETAPAS.forEach(k=>{MIC_ET[k].peso_g=v;MIC_MUD.add(k)})}
+  else if(t.dataset.mcdesde){CR_ETAPAS.forEach(k=>{MIC_ET[k].desde=t.value})}
+  else return;
+  MIC_CFG_MSG="";telaLider();window.scrollTo(0,y)});
+window.salvarMicCfg=salvarMicCfg=async function(){const mot=($("micMot")||{}).value||"";if(!mot.trim()){MIC_CFG_MSG="Escreva o motivo.";telaLider();return}
+  if(!ON){MIC_CFG.historico.unshift({desde:MIC_ET[CR_ETAPAS[0]].desde||hojeISO(),texto:mot.trim(),quem:NOMEL[papel]});MIC_CFG_MSG="Salvo (prévia). Os Mestres e os jogadores das etapas recebem um aviso.";MIC_MUD.clear();MIC=null;telaLider();return}
+  MIC_OCUP=true;telaLider();
+  try{for(const k of (MIC_MUD.size?[...MIC_MUD]:CR_ETAPAS)){const e=MIC_ET[k];await api("salvarConfigMicangas",{etapa:k,por_meta:e.por_meta,rampa:e.rampa,mult:e.mult,peso_g:+e.peso_g||0,meta_provisoria:+e.meta_provisoria||0,desde:e.desde||MIC_AMANHA||undefined,motivo:mot.trim()})}
+    MIC_CFG_MSG="Salvo. Os Mestres e os jogadores das etapas recebem um aviso.";MIC_MUD.clear();MIC_CFG=null;MIC=null}catch(e){MIC_CFG_MSG=e.message}finally{MIC_OCUP=false;if(aba==="pesa")telaLider()}};
+
+// ---- operador: cartão "Cristais de hoje" no Início ----
+function crOp(){if(ON){const m=SRV&&SRV.micangas;if(!m)return null;let v=0,l=0;(m.etapas||[]).forEach(e=>{v+=+e.vermelhos||0;l+=+e.laranjas||0});
+    const pend=Object.values(m.pendente||{}).reduce((s,x)=>s+(+x||0),0),pk=((m.etapas||[]).slice().sort((a,b)=>b.pct-a.pct)[0]||{}).etapa||Object.keys(m.cheio||{})[0];
+    const F=(m.pct||0)/100,e=MIC_ET[pk]||{rampa:80,mult:2};
+    return {etapas:m.etapas||[],pct:m.pct||0,v,l,pend,azuis:(m.cor&&+m.cor.azuis)||0,azRec:m.azuis_recentes||[],cheio:(m.cheio||{})[pk]||Object.values(m.cheio||{}).reduce((s,x)=>s+x,0),falta:m.falta_pct!=null?m.falta_pct:Math.max(0,100-(m.pct||0)),mult:F>=1?(+e.mult||2):F*100>(+e.rampa||80)?1.5:1,pk}}
+  const g=Object.keys(GU_MAP).find(k=>GU_MAP[k]===A.guilda);if(!MIC_GUS.includes(g))return null;
+  if(!MIC_OP||MIC_OP.g!==g)MIC_OP={g,qtd:g==="ELFOS"?{CONFERENCIA:19}:{INVENTARIO_CADASTRO:14},pend:{}};
+  const c=micCalc(MIC_OP.qtd,g);let v=0,l=0;c.etapas.forEach(e=>{v+=e.vermelhos;l+=e.laranjas});
+  return {etapas:c.etapas,pct:c.pct,v,l,pend:0,azuis:5,azRec:[{qtd:5,motivo:"Destaque da semana",data:hojeISO()}],cheio:micPaga(c.principal,1),falta:Math.max(0,100-c.pct),mult:c.mult,pk:c.principal,demo:true}}
+window.micOpHtml=micOpHtml=function(){const m=crOp();if(!m)return "";const r=MIC_ET[m.pk]||{rampa:80};
+  const msg=m.pct>=100?`Meta batida: os ${crSvg("LARANJA",12)} laranjas são o seu bônus. O que passar da meta vira mais ${crSvg("VERMELHO",12)} vermelhos.`
+    :m.mult>1?`Faltam <b>${m.falta}%</b> para <b>${m.cheio} cristais</b>. Você já está no bônus: cada passo agora rende ${crSvg("LARANJA",12)} laranjas.`
+    :`Faltam <b>${m.falta}%</b> para <b>${m.cheio} cristais</b>. A partir de ${r.rampa||80}% da meta começam os ${crSvg("LARANJA",12)} laranjas.`;
+  return `<h2>${crSvg("VERMELHO",18)} Cristais de hoje <small>previsão</small></h2>
+  <div class="caixa"><div class="sub">${m.etapas.filter(e=>+e.qtd).map(e=>`${fmt(e.qtd)} de ${crMetaTxt(e.meta)} ${(MIC_ET[e.etapa]||{}).un||""} em ${(MIC_ET[e.etapa]||{}).nome||e.etapa}`).join(" · ")||"Nenhuma produção ainda hoje."}</div>
+   <div class="barra2" title="% da meta do dia"><span style="width:${Math.min(100,(m.pct||0)/1.5)}%"></span><i style="left:${100/1.5}%"></i></div><div class="sub">${m.pct||0}% da meta do dia</div>
+   <div class="mhoje"><div class="c"><span class="sub">${crSvg("VERMELHO",14)} Trabalho</span><b>${m.v}</b><span class="sub">${crPal(m.v,"VERMELHO")}</span></div><div class="c"><span class="sub">${crSvg("LARANJA",14)} Bônus da meta</span><b>${m.l}</b><span class="sub">${crPal(m.l,"LARANJA")}</span></div></div>
+   <div class="cris" aria-hidden="true">${crFila(m.v,"VERMELHO")}${crFila(m.l,"LARANJA")}</div>
+   ${m.pend?`<div class="sub" style="margin-top:6px">E mais ${m.pend} pendentes de outros dias.</div>`:""}
+   <div class="falta ${m.pct>=100?"ok":""}">${msg}</div>
+   ${m.azuis?`<div class="sub" style="margin-top:8px">${crSvg("AZUL",14)} <b>${crPal(m.azuis,"AZUL")}</b> no seu vidrinho, presente da liderança${m.azRec.length?`: ${m.azRec.map(a=>a.motivo).join(", ")}`:""}.</div>`:""}
+   ${m.demo?`<div class="op" style="margin-top:8px"><button type="button" data-micmais="10">Simular +10</button><button type="button" data-micmais="40">+40</button></div>`:""}
+   <p class="nota" style="margin:6px 0 0">Atualiza com a produção do AppSheet a cada 15 minutos. O Mestre entrega no fim do turno, e tudo vai para o vidrinho até a pesagem.</p></div>`};
+
+// ---- pesagem: balança de 0,01 g ----
+const _contaPesCr=contaPes;contaPes=function(r){const k=_contaPesCr(r),br=Math.round((+String(PES_BR).replace(",",".")||0)*100)/100,tara=+r.tara||0,liq=Math.max(0,Math.round((br-tara)*100)/100);
+  return {...k,br,liq,gc:Math.round(liq*(+k.c.gc_por_g||0)),neg:br>0&&br<=tara,dobro:!!(r.ultima&&+r.ultima.liquido&&liq>2*r.ultima.liquido)}};
+const _telaLiderCr=telaLider;window.telaLider=telaLider=function(){_telaLiderCr.apply(this,arguments);["pBruto","pTara"].forEach(id=>{const i=$(id);if(i){i.setAttribute("inputmode","decimal");i.setAttribute("step","0.01")}})};
+const _recepOpCr=recepOp;recepOp=function(){const r=_recepOpCr();if(ON||!r||!/^MICANGA/.test(r.material||""))return r;
+  const mat=r.material==="MICANGA_VERDE"||r.material==="MICANGA_ELFOS"?"MICANGA_ELFOS":"MICANGA_CRONOMINAS";
+  return {...r,material:mat,nome:MAT_NOME[mat]||"Cristais",tara:95.4,cotacao:8.07,ritmo_dias:7,ultima:r.ultima&&{...r.ultima,liquido:6.07,gc:49}}};
+const CR_PES_DEMO=[{liquido:6.07,gc:49},{liquido:6.32,gc:51},{liquido:5.82,gc:47}];
+const _recepOpHtmlCr=recepOpHtml;recepOpHtml=function(){const r0=recepOp(),dem=!ON&&r0&&/^MICANGA/.test(r0.material||"")&&!MINHAS_PES;
+  if(dem){const ds=[r0.ultima&&r0.ultima.data||hojeISO(),"2026-11-28","2026-11-21"];MINHAS_PES=CR_PES_DEMO.map((x,i)=>({...x,data:ds[i],quem:"Mestre Cronos"}))}
+  let h;try{h=_recepOpHtmlCr()}finally{if(dem)MINHAS_PES=null}const r=r0;if(!h||!r||!/^MICANGA/.test(r.material||""))return h;
+  const gc1=Math.round(CR_PESO*(+r.cotacao||0)*100)/100;
+  return h.replace(/<\/div>$/,`<div class="sub" style="margin-top:6px">${crSvg("VERMELHO",12)}${crSvg("LARANJA",12)}${crSvg("AZUL",12)} Todas as cores pesam igual: 1 cristal tem 0,12 g e vale cerca de <b style="color:#ffe08a">${gc1.toLocaleString("pt-BR",{maximumFractionDigits:2})} GC</b> na cotação de hoje.</div></div>`)};
+(function(){const st=document.createElement("style");st.textContent=`.crn{display:inline-flex;align-items:center;gap:3px}.azf{grid-column:1/-1;margin-top:8px;padding:10px;border:2px dashed #3a78d8;background:rgba(58,120,216,.08)}.mpes .tot .btn.neutro[data-azsel]{margin-left:auto}`;document.head.appendChild(st)})();
+// o vidrinho mostra a mistura das 3 cores
+if(typeof MAT_COR==="object"){MAT_COR.MICANGA_CRONOMINAS=["#d83a3a","#f08a24","#a8d0ff"];MAT_COR.MICANGA_ELFOS=["#d83a3a","#f08a24","#a8d0ff"]}
+if(typeof logado!=="undefined"&&logado){try{if(papel==="op")telaInicio();else telaLider()}catch(e){}}
 
 </script>
