@@ -3573,8 +3573,8 @@ for(const k in MIC_ET){MIC_ET[k].por_meta=5;MIC_ET[k].nome_cor=(CRIS[k]||[])[3]?
 const NIV={sup:1,coo:2,chn:3,ger:4};
 const FERR=()=>[
  ["linicio","Início","casa",1],["aprov","Aprovações","balanca",1],["erros","Contestações","espada",1],["leven","Eventos","chama",1],
- ["pesa","Pesagem","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],
- ["itens","Itens","presente",2],["orc","Orçamentos","moeda",3],["veto","Veto","balanca",4]];
+ ["pesa","Pesagem","moeda",1],["resg","Resgates","presente",1],["gctl",NIV[papel]>=2?"Reino":"Guilda","escudo",1],["avisos","Avisos","sino",1],["cursos","Cursos","livro",1],
+ ["itens","Itens","presente",2],["lid","Liderança","estrela",3],["orc","Orçamentos","moeda",3],["veto","Veto","balanca",4]];
 const NOMEN={1:"Mestre",2:"Conselheiro",3:"Chanceler",4:"Regente"};
 // menu da liderança: 5 atalhos embaixo; deslizar para cima (ou tocar na alça) abre a gaveta com todas as ferramentas
 const NAV_PRIM=["linicio","aprov","pesa","leven","resg"];let GAV=false;
@@ -3887,11 +3887,11 @@ window.telaHeroi=telaHeroi=(orig=>function(){orig();if(heroiSub==="perfil"||hero
 
 // ---------- barra da prévia: o que mudou ----------
 const pv=document.querySelector(".previa");if(pv){const d=document.createElement("div");d.style.cssText="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding:6px 0;border-top:2px solid #3a2e44";
-  d.innerHTML=`<span style="color:#ffe08a">Revisão · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","linicio","Menu deslizante (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","resg","Prêmios da loja (Chanceler)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu aberto (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
+  d.innerHTML=`<span style="color:#ffe08a">Revisão · ir para</span>`+[["op","heroi","Visual do herói"],["op","loja","Compra com confirmação"],["sup","linicio","Menu deslizante (Mestre)"],["coo","erros","Contestações (Conselheiro)"],["chn","resg","Prêmios da loja (Chanceler)"],["chn","lid","Nomear Mestres (Chanceler)"],["op","inicio","Erudição (operador)"],["sup","cursos","Conferir cursos (Mestre)"],["chn","cursos","Graus de Erudição (Chanceler)"],["chn","leven","Eventos"],["sup","pesa","Cristais"],["sup","linicio","Estandartes"],["ger","linicio","Menu aberto (Regente)"]].map(([p,a,t])=>`<button data-rev="${p}|${a}">${t}</button>`).join("")+`<button data-abertura>Tela de abertura</button><button data-regras style="border-color:#a07a30">Regras novas (XP, poderes, cristais)</button>`;pv.appendChild(d)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rev],[data-regras],[data-abertura]");if(!b)return;e.stopImmediatePropagation();if("abertura" in b.dataset){abrirAbertura();return}
   if("regras" in b.dataset){abrirRegras();return}
   const [p,a]=b.dataset.rev.split("|");const pb=document.querySelector(`.previa [data-papel="${p}"]`);if(pb)pb.click();
-  setTimeout(()=>{if(p==="op"){if(a==="heroi"){heroiSub="inv"}const nb=document.querySelector(`#nav [data-aba="${a}"]`);if(nb)nb.click()}else{aba=a;if(a==="erros")EF.sub=p==="coo"?"cont":"lancar";if(a==="pesa"){try{PES_SUB="mic"}catch(_){}}if(a==="resg"&&p==="chn"){sub="estoque";PREM=null;PREM_ED=null}telaLider();navegar();if(p==="ger")gaveta(true)}window.scrollTo(0,0)},60)},true);
+  setTimeout(()=>{if(p==="op"){if(a==="heroi"){heroiSub="inv"}const nb=document.querySelector(`#nav [data-aba="${a}"]`);if(nb)nb.click()}else{aba=a;if(a==="erros")EF.sub=p==="coo"?"cont":"lancar";if(a==="pesa"){try{PES_SUB="mic"}catch(_){}}if(a==="resg"&&p==="chn"){sub="estoque";PREM=null;PREM_ED=null}if(a==="cursos"){try{CU=null;CU_SUB=p==="chn"?"graus":"conf"}catch(_){}}telaLider();navegar();if(p==="ger")gaveta(true)}window.scrollTo(0,0)},60)},true);
 // ---------- velocidade (08/12) ----------
 // 1) abre na hora com a última cópia guardada no celular e atualiza por trás;
 // 2) depois de uma ação, a resposta aparece na hora e o resto atualiza em segundo plano;
@@ -4170,5 +4170,414 @@ const _recepOpHtmlCr=recepOpHtml;recepOpHtml=function(){const r0=recepOp(),dem=!
 // o vidrinho mostra a mistura das 3 cores
 if(typeof MAT_COR==="object"){MAT_COR.MICANGA_CRONOMINAS=["#d83a3a","#f08a24","#a8d0ff"];MAT_COR.MICANGA_ELFOS=["#d83a3a","#f08a24","#a8d0ff"]}
 if(typeof logado!=="undefined"&&logado){try{if(papel==="op")telaInicio();else telaLider()}catch(e){}}
+
+// ---------- liderança (08/12): Chanceler e Regente nomeiam pelo app; Mestre pode ter mais de uma guilda ----------
+const lEsc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const LNIV={sup:1,coo:2,chn:3,ger:4};
+const LID_GN={min:"Mineradores",gua:"Guardiões do Tempo",elf:"Sentinelas"};
+let LIDS=null,LID_ED=null,LID_F=null,LID_OCUP=false;
+function lidDemo(){return [
+  {id:"regente@x",nome:"Regente Áureo",papel:"ger",guildas:[]},
+  {id:"chanceler@x",nome:"Fenelon",papel:"chn",guildas:[]},
+  {id:"safira@x",nome:"Conselheira Safira",papel:"coo",guildas:[]},
+  {id:"ferrugem@x",nome:"Mestre Ferrugem",papel:"sup",guildas:["min"]},
+  {id:"brasa@x",nome:"Mestra Brasa",papel:"sup",guildas:["min"]},
+  {id:"cronos@x",nome:"Mestre Cronos",papel:"sup",guildas:["gua"]},
+  {id:"aurora@x",nome:"Mestra Aurora",papel:"sup",guildas:["elf","gua"]},
+  ...MEMBROS.map(m=>({id:m[0].toLowerCase()+"@x",nome:m[0],papel:"op",guildas:[],guilda:["min","gua","elf"][m[2]%3]}))]}
+const LID_CL={ger:"Regente do Reino",chn:"Chanceler do Reino",coo:"Conselheiro do Reino",sup:"Mestre da Guilda",op:"Jogador"};
+function lidPode(alvo){const eu=LNIV[papel];if(alvo.papel==="ger"||(LID_EU&&alvo.id===LID_EU))return false;if(alvo.papel==="chn")return eu>=4;return eu>=3}
+function lidForm(){const f=LID_F,eu=LNIV[papel],pessoas=LIDS.filter(x=>x.papel!=="ger"&&(eu>=4||x.papel!=="chn"));
+  const classes=[["op","Jogador"],["sup","Mestre da Guilda"],["coo","Conselheiro do Reino"],...(eu>=4?[["chn","Chanceler do Reino"]]:[])];
+  return `<div class="caixa" style="border-color:#a07a30"><b>${LID_ED==="novo"?"Nomear alguém":"Editar: "+lEsc(f.nome)}</b>
+  ${LID_ED==="novo"?`<div class="campo"><label for="lidQuem">Quem</label><select class="inp2" id="lidQuem">${pessoas.filter(x=>x.papel==="op").map(x=>`<option value="${x.id}" ${f.id===x.id?"selected":""}>${lEsc(x.nome)} · ${LID_GN[x.guilda]||""}</option>`).join("")}</select></div>`:""}
+  <div class="campo"><label>Classe</label><div class="abinhas" role="radiogroup" style="flex-wrap:wrap">${classes.map(([k,t])=>`<button role="radio" data-lidcl="${k}" aria-selected="${f.papel===k}">${t}</button>`).join("")}</div></div>
+  ${f.papel==="sup"?`<div class="campo"><label>Guildas deste Mestre (uma ou mais)</label><div class="abinhas" style="flex-wrap:wrap">${Object.keys(LID_GN).map(g=>`<button data-lidg="${g}" aria-selected="${f.guildas.includes(g)}">${f.guildas.includes(g)?"✓ ":""}${LID_GN[g]}</button>`).join("")}</div>
+    <div class="sub" style="margin-top:4px">${f.guildas.length>1?`Vê, paga cristais, pesa e aprova nas ${f.guildas.length} guildas. Nas telas de Pesagem, Cristais e Equipe aparece um seletor de guilda no topo.`:f.guildas.length?"Vê e cuida só desta guilda.":"Escolha pelo menos uma guilda."}</div></div>`
+   :f.papel==="coo"?`<div class="sub" style="margin:4px 0 8px">O Conselheiro vê e cuida do reino todo.</div>`:f.papel==="chn"?`<div class="sub" style="margin:4px 0 8px">O Chanceler faz tudo o que o Conselheiro faz, e mais.</div>`:`<div class="sub" style="margin:4px 0 8px">Volta a jogar normalmente, sem ferramentas de liderança.</div>`}
+  <div class="campo"><label for="lidMot">Motivo (opcional)</label><input class="inp2" id="lidMot" maxlength="120" value="${lEsc(f.motivo||"")}" placeholder="Ex.: assumiu a Impressão"></div>
+  <div class="botoes"><button class="btn neutro" data-lidcancel>Cancelar</button><button class="btn ok" data-lidsalvar ${LID_OCUP?"disabled":""}>${LID_OCUP?"Salvando…":"Salvar"}</button></div></div>`}
+const LID_G2K={GRAMPOMINAS:"min",CRONOMINAS:"gua",ELFOS:"elf"},LID_K2G={min:"GRAMPOMINAS",gua:"CRONOMINAS",elf:"ELFOS"},LID_P2K={OPERADOR:"op",SUPERVISOR:"sup",COORDENADOR:"coo",CHANCELER:"chn",GERENTE:"ger"},LID_K2P={op:"OPERADOR",sup:"SUPERVISOR",coo:"COORDENADOR",chn:"CHANCELER"};
+let LID_EU="",LID_CARREGANDO=false;
+async function carregarLid(){if(LID_CARREGANDO)return;LID_CARREGANDO=true;
+  try{const r=await api("lideranca");LID_EU=r.eu||"";LIDS=(r.pessoas||[]).map(p=>({id:p.id,nome:ac(p.nome||p.id),papel:LID_P2K[p.papel]||"op",guildas:(p.guildas||[]).map(g=>LID_G2K[g]).filter(Boolean),guilda:LID_G2K[p.guilda]||""}))}
+  catch(e){LIDS=[];toast(e.message)}finally{LID_CARREGANDO=false;if(aba==="lid")telaLider()}}
+function telaLid(){if(!LIDS){if(!ON)LIDS=lidDemo();else{carregarLid();return `<h2 style="margin-top:4px">${icone("estrela",OUROc,20)} Liderança do Reino</h2><div class="caixa sub">Carregando a liderança…</div>`}}
+  const grupos=[["ger","Regente"],["chn","Chanceler"],["coo","Conselheiros"],["sup","Mestres da Guilda"]];
+  let h=`<h2 style="margin-top:4px">${icone("estrela",OUROc,20)} Liderança do Reino</h2><p class="nota" style="margin-bottom:8px">Quem você nomeia aqui recebe um aviso, e o Histórico guarda quem mudou o quê. ${LNIV[papel]>=4?"A Regente nomeia até o Chanceler.":"O Chanceler nomeia e muda Mestres e Conselheiros. Chanceler e Regente só a Regente muda."}</p>`;
+  if(LID_ED==="novo")h+=lidForm();else h+=`<button class="btn ok larga" data-lidnovo style="margin-bottom:10px">Nomear alguém</button>`;
+  grupos.forEach(([k,t])=>{const xs=LIDS.filter(x=>x.papel===k);if(!xs.length)return;
+    h+=`<h3 class="h3">${t} <small>${xs.length}</small></h3>`+xs.map(x=>LID_ED===x.id?lidForm():`<div class="caixa item"><div class="meio"><b>${lEsc(x.nome)}</b><div class="sub">${LID_CL[x.papel]}</div>${k==="sup"?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${x.guildas.map(g=>`<span class="tag">${LID_GN[g]}</span>`).join("")}</div>`:k==="coo"?`<div class="sub">Reino todo</div>`:""}</div>${lidPode(x)?`<div class="acao"><button class="btn neutro" data-lided="${x.id}">Editar</button></div>`:""}</div>`).join("")});
+  return h}
+window.telaLider=telaLider=(orig=>function(){if(aba==="lid"){$("t-lider").innerHTML=telaLid();return}orig()})(telaLider);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lidnovo],[data-lided],[data-lidcancel],[data-lidcl],[data-lidg],[data-lidsalvar]");if(!b)return;e.stopImmediatePropagation();const d=b.dataset;
+  const guardaMot=()=>{const m=$("lidMot");if(m&&LID_F)LID_F.motivo=m.value;const q=$("lidQuem");if(q&&LID_F)LID_F.id=q.value};
+  if(d.lidnovo!==undefined){LID_ED="novo";LID_F={id:"",papel:"sup",guildas:[],motivo:""};telaLider();return}
+  if(d.lided){const x=LIDS.find(z=>z.id===d.lided);LID_ED=x.id;LID_F={id:x.id,nome:x.nome,papel:x.papel,guildas:[...x.guildas],motivo:""};telaLider();return}
+  if(d.lidcancel!==undefined){LID_ED=null;LID_F=null;telaLider();return}
+  if(d.lidcl){guardaMot();LID_F.papel=d.lidcl;if(d.lidcl==="sup"&&!LID_F.guildas.length){const p=LIDS.find(z=>z.id===(LID_F.id||($("lidQuem")||{}).value));if(p&&p.guilda)LID_F.guildas=[p.guilda]}telaLider();return}
+  if(d.lidg){guardaMot();const g=d.lidg,i=LID_F.guildas.indexOf(g);if(i>=0)LID_F.guildas.splice(i,1);else LID_F.guildas.push(g);telaLider();return}
+  if(d.lidsalvar!==undefined){guardaMot();const f=LID_F;if(LID_ED==="novo")f.id=($("lidQuem")||{}).value;
+    if(f.papel==="sup"&&!f.guildas.length){toast("Escolha pelo menos uma guilda.");return}
+    const x=LIDS.find(z=>z.id===f.id);if(!x)return;
+    if(!ON){x.papel=f.papel;x.guildas=f.papel==="sup"?[...f.guildas]:[];
+      toast(`${x.nome}: ${LID_CL[f.papel]}${f.papel==="sup"?" · "+f.guildas.map(g=>LID_GN[g]).join(" e "):""} (prévia).`);LID_ED=null;LID_F=null;telaLider();return}
+    if(LID_OCUP)return;LID_OCUP=true;b.disabled=true;b.textContent="Salvando…";
+    api("nomear",{jogador:x.id,papel:LID_K2P[f.papel],guildas:f.papel==="sup"?f.guildas.map(g=>LID_K2G[g]):[],motivo:f.motivo||""})
+      .then(()=>{toast(`${x.nome}: ${LID_CL[f.papel]}${f.papel==="sup"?" · "+f.guildas.map(g=>LID_GN[g]).join(" e "):""}.`);LID_ED=null;LID_F=null;LIDS=null;LID_OCUP=false;telaLider()})
+      .catch(err=>{LID_OCUP=false;b.disabled=false;b.textContent="Salvar";toast(err.message)})}},true);
+// abrir a aba recarrega a lista
+document.addEventListener("click",e=>{if(e.target.closest('[data-aba="lid"]')&&ON){LIDS=null;LID_ED=null;LID_F=null}},true);
+// orçamento do Mestre de várias guildas: uma barra por guilda (o GC sai da guilda de quem recebe)
+window.orcamentoHtml=orcamentoHtml=(orig=>function(){const o=typeof ORC_SRV!=="undefined"&&ORC_SRV;if(!o||!o.por_guilda||o.por_guilda.length<2)return orig();
+  return `<div class="caixa orcl"><div class="linha"><span class="rot">Orçamento de ${mesNome(o.mes)}</span><span class="sub">por guilda</span></div>${o.por_guilda.map(g=>{const us=g.total-g.saldo,pc=g.total?us/g.total*100:0;
+    return `<div class="linha" style="margin-top:6px"><span>${ac(g.nome)}</span><b class="num">${fmt(g.saldo)} <small class="sub">de ${fmt(g.total)} GC</small></b></div><div class="barra2"><span style="width:${Math.min(100,pc)}%"></span></div>`}).join("")}<div class="sub" style="margin-top:6px">O GC que você dá sai do orçamento da guilda de quem recebe.</div></div>`})(orcamentoHtml);
+
+// ===== Erudição (09/12, Fenelon): curso livre de 10h ou mais vira Pergaminho; os graus pagam GC do jogo =====
+// O operador envia o certificado (foto ou PDF). O Mestre confere (profissionalizante, 10h ou mais) e aprova.
+// O Chanceler edita os graus (cursos e GC) a qualquer momento: vale dali em diante, o que já foi pago fica.
+const ER_GRAUS0=[["Aprendiz",1,100],["Estudante",2,120],["Escriba",4,150],["Leitor de Tomos",6,180],["Estudioso",9,220],["Erudito",12,270],["Sábio",16,330],["Arcanista",20,400],["Grão-Sábio",25,500],["Lenda do Saber",30,700]].map(([nome,cursos,gc],i)=>({grau:i+1,nome,cursos,gc}));
+const erEsc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+if(typeof ICO!=="undefined"&&!ICO.livro)ICO.livro=["..kkkkkkk.",".kaaaaabck",".kabbbbbck",".kabwwwbck",".kabbbbbck",".kabbbbbck",".kabbbbbck",".kbbbbbbck",".kwwwwwwkk","..kkkkkkk."];
+const ER_MET=["bronze","prata","ouro","platina","diamante"];
+const erMetal=n=>ER_MET[Math.min(4,Math.max(0,Math.floor((n-1)/2)))];
+const erIns=(n,t)=>`<span class="er-ins" style="width:${t}px;height:${t}px">${INS.desenhar({forma:"placa",icone:"pergaminho",grau:n?erMetal(n):"bronze",brilho:n>=9})}</span>`;
+const erDia=iso=>{const m=String(iso||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:""};
+const erHoje=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function erProg(certs,graus,eu){const n=certs.filter(c=>c.status==="APROVADO"&&(!eu||c.jogador===eu)).length,gs=graus.slice().sort((a,b)=>a.cursos-b.cursos);
+  let at=null;gs.forEach(g=>{if(g.cursos<=n)at=g});const px=gs.find(g=>g.cursos>n)||null;
+  return {cursos:n,grau:at?at.grau:0,nome:at?at.nome:"",proximo:px?{grau:px.grau,nome:px.nome,cursos:px.cursos,gc:px.gc,falta:px.cursos-n}:null,pendentes:certs.filter(c=>c.status==="PENDENTE"&&(!eu||c.jogador===eu)).length}}
+{const st=document.createElement("style");st.textContent=`
+.er-ins{display:inline-block;vertical-align:middle;flex:none}.er-ins svg{width:100%;height:100%}
+.er-card{display:flex;gap:12px;align-items:center}.er-card .meio{flex:1;min-width:0}
+.er-esc{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
+.er-g{display:flex;align-items:center;gap:8px;padding:5px 8px;border:2px solid #3a2e44;background:#1a1420}
+.er-g.ok{border-color:#a07a30;background:#241c14}.er-g.prox{border-color:#5a8ad8}.er-g .nm{flex:1;min-width:0}.er-g .gc{white-space:nowrap;color:#ffe08a}
+.er-st{font-size:12px;padding:1px 6px;border:2px solid #4a3a52;white-space:nowrap}.er-st.APROVADO{border-color:#2e7a4a;color:#a8f0c8}.er-st.RECUSADO{border-color:#8a2a2a;color:#ffb0a0}.er-st.PENDENTE{border-color:#a07a30;color:#ffe08a}
+.er-arq{display:flex;gap:8px;align-items:center;padding:8px;border:2px dashed #4a3a52;cursor:pointer}
+.er-ver img{max-width:100%;display:block;margin:6px auto;image-rendering:auto;border:2px solid #3a2e44}
+.er-tab{width:100%;border-collapse:collapse}.er-tab td,.er-tab th{padding:3px 2px;text-align:left;font-size:13px}.er-tab input{width:100%;min-width:0}
+.er-tab td.n{width:26px;color:#bba99a}.er-tab td.c,.er-tab td.g{width:64px}
+`;document.head.appendChild(st)}
+
+// ---------- operador ----------
+let ER=null,ER_OCUP=false,ER_ARQ=null,ER_F={curso:"",instituicao:"",horas:"",conclusao:""};
+function erDemo(){const c=(id,curso,inst,h,dia,status,extra)=>({id,jogador:"eu",curso,instituicao:inst,horas:h,conclusao:dia,status,motivo:"",graus:"",gc:0,enviado_em:dia,tem_arquivo:true,...(extra||{})});
+  const certs=[c("CE1","Excel intermediário","Senai",20,"2026-10-14","APROVADO",{graus:"1",gc:100,decidido_em:"2026-12-02"}),c("CE2","Atendimento ao cliente","Sebrae",12,"2026-11-03","APROVADO",{graus:"2",gc:120,decidido_em:"2026-12-03"}),
+    c("CE3","Gestão do tempo","Fundação Bradesco",10,"2026-11-28","APROVADO",{decidido_em:"2026-12-05"}),c("CE4","Arquivologia básica","Enap",30,"2026-12-06","PENDENTE")];
+  return {horas_min:10,graus:ER_GRAUS0.map(g=>({...g})),certificados:certs,progresso:erProg(certs,ER_GRAUS0)}}
+async function erCarregar(){if(!ON){ER=ER||erDemo();return}try{const r=await api("certificados");ER={horas_min:r.horas_min,graus:r.graus,certificados:r.certificados,progresso:r.progresso}}catch(e){ER={erro:e.message,graus:ER_GRAUS0,certificados:[],progresso:erProg([],ER_GRAUS0)}}}
+function erResumo(){if(ER&&ER.progresso)return ER.progresso;if(ON&&typeof SRV!=="undefined"&&SRV&&SRV.saber)return SRV.saber;if(!ON){ER=erDemo();return ER.progresso}return null}
+function erCartao(){const p=erResumo();if(!p)return "";const px=p.proximo,ant=p.grau?((ER&&ER.graus)||ER_GRAUS0).find(g=>g.grau===p.grau):null,base=ant?ant.cursos:0;
+  return `<h2>${icone("livro",OUROc,20)} Erudição <small>cursos de 10h ou mais</small></h2>
+  <div class="caixa er-card" data-eruabrir style="cursor:pointer">${erIns(p.grau||1,54)}<div class="meio">
+   <div class="linha"><b style="font-size:16px">${p.grau?`Grau ${p.grau} · ${erEsc(p.nome)}`:"Nenhum curso ainda"}</b><span class="tag">${p.cursos} ${p.cursos===1?"curso":"cursos"}</span></div>
+   ${px?`${barra(p.cursos-base,Math.max(1,px.cursos-base),"gc",12)}<div class="sub">Faltam ${px.falta} ${px.falta===1?"curso":"cursos"} para ${erEsc(px.nome)}: <b style="color:#ffe08a">+${fmt(px.gc)} GC</b></div>`:`<div class="sub">Você chegou ao último grau. Lenda!</div>`}
+   ${p.pendentes?`<div class="sub" style="color:#ffe08a">${p.pendentes} ${p.pendentes===1?"certificado esperando":"certificados esperando"} o Mestre conferir</div>`:""}
+   <button class="btn ok" data-eruabrir style="margin-top:6px">Enviar certificado</button></div></div>`}
+window.telaInicio=telaInicio=(orig=>function(){orig();try{const el=$("t-inicio"),g=el.querySelector(".grade2");const h=erCartao();if(!h)return;
+  if(g)g.insertAdjacentHTML("afterend",h);else el.insertAdjacentHTML("beforeend",h)}catch(e){}})(telaInicio);
+function erModal(){if(!ER){$("folha").innerHTML=`<h3>Erudição</h3><div class="caixa sub">Carregando seus cursos…</div>`;abrirModal();erCarregar().then(erModal);return}
+  const p=ER.progresso,gs=ER.graus.slice().sort((a,b)=>a.cursos-b.cursos),f=ER_F;
+  $("folha").innerHTML=`<h3>${icone("livro",OUROc,20)} Erudição</h3>
+  ${ER.erro?`<div class="caixa sub">${erEsc(ER.erro)}</div>`:""}
+  <p class="nota" style="margin-top:0">Vale qualquer curso profissionalizante de ${ER.horas_min||10}h ou mais, na área que você escolher. Cada curso aprovado vira um Pergaminho de Saber na sua trajetória. Ao juntar cursos, você sobe de grau e ganha GC.</p>
+  <h3 class="h3">Enviar certificado</h3>
+  <div class="campo"><label for="erCurso">Nome do curso</label><input class="inp2" id="erCurso" maxlength="120" value="${erEsc(f.curso)}" placeholder="Ex.: Excel avançado"></div>
+  <div class="campo"><label for="erInst">Instituição</label><input class="inp2" id="erInst" maxlength="80" value="${erEsc(f.instituicao)}" placeholder="Ex.: Senai, Sebrae, Enap"></div>
+  <div style="display:flex;gap:8px"><div class="campo" style="flex:1"><label for="erHoras">Carga horária</label><input class="inp2" id="erHoras" inputmode="decimal" value="${erEsc(f.horas)}" placeholder="horas"></div>
+   <div class="campo" style="flex:1.4"><label for="erData">Concluído em</label><input class="inp2" id="erData" type="date" max="${erHoje()}" value="${erEsc(f.conclusao)}"></div></div>
+  <label class="er-arq" for="erArq">${icone("livro",OUROc,22)}<span class="sub" style="flex:1">${ER_ARQ?`<b style="color:#fff">${erEsc(ER_ARQ.nome)}</b> · ${(ER_ARQ.bytes/1024/1024).toFixed(1)} MB`:"Toque para tirar a foto do certificado ou escolher o PDF"}</span></label>
+  <input id="erArq" type="file" accept="image/*,application/pdf" style="display:none">
+  <button class="btn ok larga" data-erenviar style="margin-top:8px" ${ER_OCUP?"disabled":""}>${ER_OCUP?"Enviando…":"Enviar para o Mestre conferir"}</button>
+  <h3 class="h3" style="margin-top:14px">Graus <small>${p.cursos} ${p.cursos===1?"curso aprovado":"cursos aprovados"}</small></h3>
+  <div class="er-esc">${gs.map(g=>{const ok=p.cursos>=g.cursos,prox=p.proximo&&p.proximo.grau===g.grau;
+    return `<div class="er-g ${ok?"ok":prox?"prox":""}">${erIns(g.grau,28)}<div class="nm"><b>${g.grau}. ${erEsc(g.nome)}</b><div class="sub">${g.cursos} ${g.cursos===1?"curso":"cursos"}${ok?" · conquistado":prox?` · faltam ${p.proximo.falta}`:""}</div></div><span class="gc">+${fmt(g.gc)} GC</span></div>`}).join("")}</div>
+  <h3 class="h3">Meus cursos</h3>
+  ${ER.certificados.length?ER.certificados.map(c=>`<div class="caixa" style="margin-bottom:6px"><div class="linha"><b>${erEsc(c.curso)}</b><span class="er-st ${c.status}">${{APROVADO:"aprovado",RECUSADO:"não aprovado",PENDENTE:"esperando o Mestre"}[c.status]||c.status}</span></div>
+    <div class="sub">${erEsc(c.instituicao)} · ${c.horas}h · concluído em ${erDia(c.conclusao)}</div>
+    ${c.status==="APROVADO"&&c.gc?`<div class="sub" style="color:#ffe08a">Subiu ao grau ${String(c.graus).split(";").join(" e ")}: +${fmt(c.gc)} GC</div>`:""}
+    ${c.status==="RECUSADO"?`<div class="sub" style="color:#ffb0a0">Motivo: ${erEsc(c.motivo)}. Você pode enviar de novo.</div>`:""}</div>`).join(""):`<div class="caixa sub">Nenhum curso enviado ainda.</div>`}
+  <p class="nota">O GC dos graus entra a caminho e é liberado no fechamento da semana, como as conquistas. Ele vem do jogo, não do orçamento da guilda.</p>
+  <button class="btn neutro larga" data-ed="cancelar" style="margin-top:8px">Fechar</button>`;
+  abrirModal();const inp=$("erArq");if(inp)inp.onchange=()=>erLerArquivo(inp.files[0])}
+function erGuardaForm(){const v=id=>($(id)||{}).value;if(!$("erCurso"))return;ER_F={curso:v("erCurso")||"",instituicao:v("erInst")||"",horas:v("erHoras")||"",conclusao:v("erData")||""}}
+// foto: reduz para no máximo 1800 px em JPEG (fica com uns 300 KB); PDF vai como está, até 5 MB
+async function erLerArquivo(file){if(!file)return;erGuardaForm();
+  try{if(/^image\//.test(file.type)){const url=URL.createObjectURL(file),img=new Image();await new Promise((ok,er)=>{img.onload=ok;img.onerror=er;img.src=url});
+      const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);const d=cv.toDataURL("image/jpeg",.82);
+      ER_ARQ={nome:file.name.replace(/\.[^.]+$/,"")+".jpg",tipo:"image/jpeg",base64:d.split(",")[1],bytes:Math.round(d.length*.75),url:d}}
+    else if(file.type==="application/pdf"){if(file.size>5*1024*1024){toast("PDF grande demais (máximo 5 MB).");return}
+      const d=await new Promise((ok,er)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=er;fr.readAsDataURL(file)});
+      ER_ARQ={nome:file.name,tipo:"application/pdf",base64:String(d).split(",")[1],bytes:file.size}}
+    else{toast("Use uma foto ou um PDF.");return}}catch(e){toast("Não deu para ler o arquivo. Tente de novo.");return}
+  erModal()}
+async function erEnviar(b){erGuardaForm();const f=ER_F,h=+String(f.horas).replace(",",".");
+  if(!f.curso.trim()){toast("Informe o nome do curso.");return}if(!f.instituicao.trim()){toast("Informe a instituição.");return}
+  if(!(h>=(ER.horas_min||10))){toast(`O curso precisa ter ${ER.horas_min||10}h ou mais.`);return}if(!f.conclusao){toast("Informe a data de conclusão.");return}
+  if(!ER_ARQ){toast("Anexe a foto ou o PDF do certificado.");return}
+  if(!ON){ER.certificados.unshift({id:"CE"+Date.now(),jogador:"eu",curso:f.curso.trim(),instituicao:f.instituicao.trim(),horas:h,conclusao:f.conclusao,status:"PENDENTE",motivo:"",graus:"",gc:0,enviado_em:erHoje(),tem_arquivo:true});
+    ER.progresso=erProg(ER.certificados,ER.graus);ER_F={curso:"",instituicao:"",horas:"",conclusao:""};ER_ARQ=null;toast("Certificado enviado. O Mestre vai conferir (prévia).");erModal();telaInicio();return}
+  if(ER_OCUP)return;ER_OCUP=true;b.disabled=true;b.textContent="Enviando…";
+  try{await api("enviarCertificado",{curso:f.curso,instituicao:f.instituicao,horas:f.horas,conclusao:f.conclusao,arquivo:{nome:ER_ARQ.nome,tipo:ER_ARQ.tipo,base64:ER_ARQ.base64}});
+    ER_F={curso:"",instituicao:"",horas:"",conclusao:""};ER_ARQ=null;toast("Certificado enviado. O Mestre da sua guilda vai conferir.");await erCarregar()}
+  catch(e){toast(e.message)}finally{ER_OCUP=false;erModal();try{telaInicio()}catch(_){}}}
+
+// ---------- liderança: aba Cursos (conferir, conferidos, graus) ----------
+let CU=null,CU_SUB="conf",CU_REC=null,CU_OCUP=false,CU_ED=null,CU_MOT="";
+function cuDemo(){const im=n=>`data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="#fbf6e8"/><rect x="14" y="14" width="572" height="392" fill="none" stroke="#a07a30" stroke-width="6"/><text x="300" y="90" font-family="serif" font-size="34" text-anchor="middle" fill="#3a2a10">CERTIFICADO</text><text x="300" y="170" font-family="serif" font-size="20" text-anchor="middle" fill="#3a2a10">Certificamos que ${n[0]} concluiu o curso</text><text x="300" y="215" font-family="serif" font-size="26" text-anchor="middle" fill="#7a2a10">${n[1]}</text><text x="300" y="260" font-family="serif" font-size="18" text-anchor="middle" fill="#3a2a10">carga horária de ${n[2]} horas · ${n[3]}</text></svg>`)}`;
+  const p=(id,nome,guilda,curso,inst,h,dia,ap)=>({id,jogador:nome.toLowerCase()+"@demo",nome,guilda,curso,instituicao:inst,horas:h,conclusao:dia,status:"PENDENTE",motivo:"",enviado_em:"2026-12-08",tem_arquivo:true,cursos_aprovados:ap,_img:im([nome,curso,h,inst])});
+  return {horas_min:10,graus:ER_GRAUS0.map(g=>({...g})),pode_editar:({sup:1,coo:2,chn:3,ger:4}[papel]||0)>=3,
+    pendentes:[p("CE21","Bruno","GRAMPOMINAS","Excel avançado","Senai",40,"2026-12-01",1),p("CE22","Elis","CRONOMINAS","Primeiros socorros","Cruz Vermelha",16,"2026-11-25",3),p("CE23","Caio","GRAMPOMINAS","Inglês instrumental","Udemy",8,"2026-12-04",0)],
+    conferidos:[{id:"CE11",nome:"Dora",curso:"Arquivologia básica",instituicao:"Enap",horas:30,conclusao:"2026-11-10",status:"APROVADO",graus:"1",gc:100,decidido_em:"2026-12-05",decidido_por:"Mestre Ferrugem"},
+      {id:"CE12",nome:"Ivo",curso:"Curso de oratória",instituicao:"Site X",horas:12,conclusao:"2026-11-02",status:"RECUSADO",motivo:"certificado sem carga horária",decidido_em:"2026-12-04",decidido_por:"Mestre Ferrugem"}]}}
+async function cuCarregar(){if(!ON){CU=CU||cuDemo();if(aba==="cursos")telaLider();return}try{CU=await api("certificadosLider")}catch(e){CU={erro:e.message,pendentes:[],conferidos:[],graus:ER_GRAUS0,pode_editar:false}}finally{if(aba==="cursos")telaLider()}}
+function cuGrausHtml(){const ed=CU.pode_editar,gs=CU_ED||CU.graus.map(g=>({...g}));
+  const total=gs.reduce((s,g)=>s+(+g.gc||0),0);
+  if(!ed)return `<p class="nota">Só o Chanceler e a Regente mudam os graus.</p><table class="er-tab"><tr><th></th><th>Grau</th><th>Cursos</th><th>GC</th></tr>${gs.map(g=>`<tr><td class="n">${erIns(g.grau,22)}</td><td>${erEsc(g.nome)}</td><td>${g.cursos}</td><td>+${fmt(g.gc)}</td></tr>`).join("")}</table>`;
+  return `<p class="nota" style="margin-top:0">Mude o nome, quantos cursos cada grau pede e quanto GC ele paga. Vale para os próximos certificados aprovados. O que já foi pago fica como está. Cada grau precisa pedir mais cursos que o anterior.</p>
+  <table class="er-tab"><tr><th></th><th>Nome</th><th>Cursos</th><th>GC</th></tr>${gs.map((g,i)=>`<tr><td class="n">${i+1}</td><td><input class="inp2" data-cg="${i}|nome" value="${erEsc(g.nome)}" maxlength="30" aria-label="Nome do grau ${i+1}"></td><td class="c"><input class="inp2" data-cg="${i}|cursos" inputmode="numeric" value="${g.cursos}" aria-label="Cursos do grau ${i+1}"></td><td class="g"><input class="inp2" data-cg="${i}|gc" inputmode="numeric" value="${g.gc}" aria-label="GC do grau ${i+1}"></td></tr>`).join("")}</table>
+  <div style="display:flex;gap:6px;margin:6px 0"><button class="btn neutro" style="white-space:nowrap" data-cgmais ${gs.length>=20?"disabled":""}>+ grau</button><button class="btn neutro" style="white-space:nowrap" data-cgmenos ${gs.length<=1?"disabled":""}>− último</button><span class="sub" style="margin-left:auto;align-self:center" id="cgTotal">Todos os graus: ${fmt(total)} GC por pessoa</span></div>
+  <div class="campo"><label for="cgMot">Motivo da mudança (opcional)</label><input class="inp2" id="cgMot" maxlength="120" value="${erEsc(CU_MOT)}" placeholder="Ex.: ajuste depois do 1º mês"></div>
+  <div class="botoes"><button class="btn neutro" data-cgdesfaz ${CU_ED?"":"disabled"}>Desfazer</button><button class="btn ok" data-cgsalvar ${CU_OCUP?"disabled":""}>${CU_OCUP?"Salvando…":"Salvar graus"}</button></div>`}
+function telaCursos(){if(!CU&&!ON)CU=cuDemo();if(!CU){setTimeout(cuCarregar,0);return `<h2 style="margin-top:4px">${icone("livro",OUROc,20)} Cursos</h2><div class="caixa sub">Carregando os certificados…</div>`}
+  const pend=CU.pendentes||[],conf=CU.conferidos||[],gn=g=>(typeof GU_NOME!=="undefined"&&GU_NOME[g])||g||"";
+  let h=`<h2 style="margin-top:4px">${icone("livro",OUROc,20)} Cursos e Erudição</h2>${CU.erro?`<div class="caixa sub">${erEsc(CU.erro)}</div>`:""}
+  <div class="abinhas" role="tablist" style="margin-bottom:8px">${[["conf",`Para conferir${pend.length?` (${pend.length})`:""}`],["feitos","Conferidos"],["graus",CU.pode_editar?"Graus e prêmios":"Graus"]].map(([k,t])=>`<button role="tab" data-cusub="${k}" aria-selected="${CU_SUB===k}">${t}</button>`).join("")}</div>`;
+  if(CU_SUB==="graus")return h+cuGrausHtml();
+  if(CU_SUB==="feitos")return h+(conf.length?conf.map(c=>`<div class="caixa" style="margin-bottom:6px"><div class="linha"><b>${erEsc(c.nome)}</b><span class="er-st ${c.status}">${c.status==="APROVADO"?"aprovado":"não aprovado"}</span></div><div>${erEsc(c.curso)}</div><div class="sub">${erEsc(c.instituicao)} · ${c.horas}h · conferido em ${erDia(c.decidido_em)}${c.decidido_por?` por ${erEsc(c.decidido_por)}`:""}</div>${c.gc?`<div class="sub" style="color:#ffe08a">Grau ${String(c.graus).split(";").join(" e ")}: +${fmt(c.gc)} GC</div>`:""}${c.motivo?`<div class="sub">Motivo: ${erEsc(c.motivo)}</div>`:""}</div>`).join(""):`<div class="caixa sub">Nada conferido ainda.</div>`);
+  h+=`<p class="nota" style="margin-top:0">Confira se é um curso profissionalizante, se a carga horária é de ${CU.horas_min||10}h ou mais e se o nome no certificado é da pessoa. O GC dos graus sai do jogo, não do seu orçamento.</p>`;
+  if(!pend.length)return h+`<div class="caixa sub">Nenhum certificado esperando. Tudo em dia!</div>`;
+  const gs=CU.graus.slice().sort((a,b)=>a.cursos-b.cursos);
+  return h+pend.map(c=>{const prox=gs.filter(g=>g.cursos===(+c.cursos_aprovados||0)+1),curto=+c.horas<(CU.horas_min||10);
+    return `<div class="caixa" style="margin-bottom:8px"><div class="linha"><b>${erEsc(c.nome)}</b><span class="sub">${gn(c.guilda)}</span></div>
+    <div style="font-size:16px;margin:2px 0">${erEsc(c.curso)}</div>
+    <div class="sub">${erEsc(c.instituicao)} · <b style="color:${curto?"#ffb0a0":"#fff"}">${c.horas}h</b> · concluído em ${erDia(c.conclusao)} · enviado em ${erDia(c.enviado_em)}</div>
+    <div class="sub">${+c.cursos_aprovados||0} ${(+c.cursos_aprovados||0)===1?"curso aprovado":"cursos aprovados"} até hoje${prox.length?` · aprovando, sobe ao grau ${prox[0].grau} (${erEsc(prox[0].nome)}) e ganha <b style="color:#ffe08a">+${fmt(prox[0].gc)} GC</b>`:""}</div>
+    ${CU_REC===c.id?`<div class="campo" style="margin-top:6px"><label for="cuMot">Motivo (a pessoa vê)</label><input class="inp2" id="cuMot" maxlength="140" placeholder="Ex.: carga horária menor que 10h"></div>
+      <div class="botoes"><button class="btn neutro" data-curecx>Voltar</button><button class="btn" style="background:#8a2a2a" data-curecok="${c.id}" ${CU_OCUP?"disabled":""}>Confirmar recusa</button></div>`
+    :`<div class="botoes" style="margin-top:6px"><button class="btn neutro" data-cuver="${c.id}">Ver certificado</button><button class="btn neutro" data-curec="${c.id}">Recusar</button><button class="btn ok" data-cuok="${c.id}" ${CU_OCUP?"disabled":""}>Aprovar</button></div>`}</div>`}).join("")}
+window.telaLider=telaLider=(orig=>function(){if(aba==="cursos"){$("t-lider").innerHTML=telaCursos();return}orig();
+  if(aba==="linicio"){try{const n=ON?(typeof SRV!=="undefined"&&SRV&&SRV.pendentes&&SRV.pendentes.certificados)||0:(CU?CU.pendentes.length:3);
+    if(n)$("t-lider").insertAdjacentHTML("beforeend",`<div class="caixa er-card" style="margin-top:10px">${erIns(1,40)}<div class="meio"><b>${n} ${n===1?"certificado de curso":"certificados de curso"} para conferir</b><div class="sub">Cada curso aprovado vira Pergaminho e pode subir o grau de Erudição.</div></div><button class="btn ok" data-aba="cursos">Conferir</button></div>`)}catch(e){}}})(telaLider);
+async function cuDecidir(id,aprovar,motivo,b){const c=CU.pendentes.find(x=>x.id===id);if(!c)return;
+  if(!aprovar&&!String(motivo||"").trim()){toast("Informe o motivo da recusa.");return}
+  if(!ON){const n=(+c.cursos_aprovados||0)+1,gs=CU.graus.filter(g=>g.cursos===n);c.status=aprovar?"APROVADO":"RECUSADO";c.motivo=aprovar?"":motivo;c.decidido_em=erHoje();c.decidido_por="você";
+    if(aprovar&&gs.length){c.graus=gs.map(g=>g.grau).join(";");c.gc=gs.reduce((s,g)=>s+g.gc,0)}
+    CU.pendentes=CU.pendentes.filter(x=>x.id!==id);CU.conferidos.unshift(c);CU_REC=null;
+    toast(aprovar?`${c.nome}: curso aprovado${c.gc?`, grau ${c.graus} e +${c.gc} GC no fechamento da semana`:""} (prévia).`:`${c.nome}: certificado recusado (prévia).`);telaLider();return}
+  if(CU_OCUP)return;CU_OCUP=true;if(b){b.disabled=true;b.textContent="Salvando…"}
+  try{const r=await api("decidirCertificado",{id,aprovar,motivo:motivo||""});toast(aprovar?`${c.nome}: curso aprovado${r.gc?` e +${r.gc} GC no fechamento da semana`:""}.`:`${c.nome}: certificado recusado.`);CU_REC=null;CU=null}
+  catch(e){toast(e.message)}finally{CU_OCUP=false;telaLider()}}
+async function cuVer(id){const c=CU.pendentes.find(x=>x.id===id)||CU.conferidos.find(x=>x.id===id);if(!c)return;
+  const mostra=(url,pdf)=>{$("folha").innerHTML=`<h3>${erEsc(c.curso)}</h3><div class="sub">${erEsc(c.nome||"")} · ${erEsc(c.instituicao)} · ${c.horas}h</div>
+    <div class="er-ver">${pdf?`<p class="nota">O certificado é um PDF.</p><a class="btn ok larga" href="${url}" target="_blank" rel="noopener" download="certificado-${c.id}.pdf">Abrir o PDF</a>`:`<img src="${url}" alt="Certificado de ${erEsc(c.nome||"")}">`}</div>
+    <button class="btn neutro larga" data-ed="cancelar" style="margin-top:8px">Fechar</button>`;abrirModal()};
+  if(!ON){mostra(c._img,false);return}
+  $("folha").innerHTML=`<h3>${erEsc(c.curso)}</h3><div class="caixa sub">Abrindo o certificado…</div>`;abrirModal();
+  try{const r=await api("certificadoArquivo",{id}),bin=atob(r.base64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:r.tipo}));mostra(url,/pdf/.test(r.tipo))}catch(e){fecharModal();toast(e.message)}}
+function cgGuardar(){const gs=CU_ED||CU.graus.map(g=>({...g}));document.querySelectorAll("[data-cg]").forEach(i=>{const [k,c]=i.dataset.cg.split("|");if(gs[+k])gs[+k][c]=c==="nome"?i.value:i.value});
+  const m=$("cgMot");if(m)CU_MOT=m.value;CU_ED=gs;return gs}
+document.addEventListener("input",e=>{const i=e.target.closest("[data-cg]");if(!i)return;const gs=cgGuardar(),t=$("cgTotal");if(t)t.textContent=`Todos os graus: ${fmt(gs.reduce((s,g)=>s+(+g.gc||0),0))} GC por pessoa`},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-eruabrir],[data-erenviar],[data-cusub],[data-cuok],[data-curec],[data-curecx],[data-curecok],[data-cuver],[data-cgmais],[data-cgmenos],[data-cgdesfaz],[data-cgsalvar]");if(!b)return;e.stopImmediatePropagation();const d=b.dataset;
+  if(d.eruabrir!==undefined){erModal();return}
+  if(d.erenviar!==undefined){erEnviar(b);return}
+  if(d.cusub){if(CU_SUB==="graus")cgGuardar();CU_SUB=d.cusub;CU_REC=null;telaLider();return}
+  if(d.cuok){cuDecidir(d.cuok,true,"",b);return}
+  if(d.curec){CU_REC=d.curec;telaLider();setTimeout(()=>{const m=$("cuMot");if(m)m.focus()},30);return}
+  if(d.curecx!==undefined){CU_REC=null;telaLider();return}
+  if(d.curecok){cuDecidir(d.curecok,false,($("cuMot")||{}).value||"",b);return}
+  if(d.cuver){cuVer(d.cuver);return}
+  if(d.cgmais!==undefined){const gs=cgGuardar(),u=gs[gs.length-1]||{cursos:0,gc:0};gs.push({grau:gs.length+1,nome:"",cursos:(+u.cursos||0)+5,gc:(+u.gc||0)+100});telaLider();return}
+  if(d.cgmenos!==undefined){const gs=cgGuardar();gs.pop();telaLider();return}
+  if(d.cgdesfaz!==undefined){CU_ED=null;CU_MOT="";telaLider();return}
+  if(d.cgsalvar!==undefined){const gs=cgGuardar().map(g=>({nome:String(g.nome||"").trim(),cursos:+g.cursos,gc:+g.gc}));
+    for(let i=0;i<gs.length;i++){const g=gs[i];if(!g.nome){toast(`Grau ${i+1}: dê um nome.`);return}if(!(g.cursos>0)||!Number.isInteger(g.cursos)){toast(`Grau ${i+1}: cursos precisa ser um número inteiro.`);return}
+      if(i&&g.cursos<=gs[i-1].cursos){toast(`Grau ${i+1}: precisa de mais cursos que o grau anterior.`);return}if(!(g.gc>=0)){toast(`Grau ${i+1}: o GC não pode ser negativo.`);return}}
+    if(!ON){CU.graus=gs.map((g,i)=>({grau:i+1,...g}));ER_GRAUS0.splice(0,ER_GRAUS0.length,...CU.graus.map(g=>({...g})));ER=null;CU_ED=null;CU_MOT="";toast("Graus salvos (prévia). Valem para os próximos certificados.");telaLider();return}
+    if(CU_OCUP)return;CU_OCUP=true;b.disabled=true;b.textContent="Salvando…";
+    api("salvarGrausSaber",{graus:gs,motivo:CU_MOT}).then(r=>{CU.graus=r.graus;CU_ED=null;CU_MOT="";toast("Graus salvos. Valem para os próximos certificados.")})
+      .catch(err=>toast(err.message)).finally(()=>{CU_OCUP=false;telaLider()})}},true);
+// abrir a aba recarrega a lista
+document.addEventListener("click",e=>{if(e.target.closest('[data-aba="cursos"]')&&ON){CU=null;CU_REC=null}},true);
+if(typeof logado!=="undefined"&&logado){try{if(papel==="op")telaInicio();else telaLider()}catch(e){}}
+// ===================== LOJA AMPLIADA (09/12) =====================
+// Ícones pixel 16x16 dos prêmios, vitrine por família, compra de poderes e cosméticos na hora e Roleta do Baú.
+// Prêmios "IT-<item>" e "ROLETA" usam a rota comprarDigital (motor/loja_0912.gs); o resto segue o resgate de sempre.
+{
+try{
+const LJ_SPR={"DOCE":["k#2b1b24|w#ffffff|a#ff8fb5|b#e0457a|c#9a2050","................/................/................/................/.kk..........kk./kaak..kkkk..kaak/kabakkwaabkkbak./kabbakwaabbbkbba/kabbkaabbbbbkbba/kabak.kbbbbck.ba/kaak..kkccck..ka/.kk....kkkk....k/................/................/................/................"],"CHOCOLATE":["k#2b1b24|w#ffffff|a#8a5030|b#6a3820|r#d83a3a|q#a02020|y#f0c040","................/................/...kkkkkkkkkk.../...kaaakaaakk.../...kabbkabbkk.../...kkkkkkkkkk.../...kaaakaaakk.../...kabbkabbkk.../...kkkkkkkkkk.../...krrrrrrrrk.../...krwyyyyrrk.../...krrrrrrrrk.../...kqqqqqqqqk.../...kkkkkkkkkk.../................/................"],"BRASAO":["k#2b1b24|a#ffe08a|b#e8b02e|c#a87010|r#c0392b|q#7a1f33","................/..kkkkkkkkkkkk../..kaaaaaaaaaak../..kabrrrrrrbck../..kabrqrrqrbck../..kabrrqqrrbck../..kabrrqqrrbck../..kabrqrrqrbck../..kabrrrrrrbck../...kabrrrrbck.../...kkabrrbckk.../....kkabbckk..../.....kkabkk...../......kkkk....../................/................"],"CANECA":["k#2b1b24|w#ffffff|a#f4f0ea|b#d8cfc4|c#a89c90|r#7a1f33|y#e8b02e|m#8a5030","................/.....w...w....../......w.w......./..kkkkkkkkkk..../..kmmmmmmmmk..../..kaaaaaaabkkk../..karrrrrabk.ck./..karyyyrabk.ck./..karyyyrabk.ck./..karrrrrabkkck./..kaaaaaabbkkk../..kbbbbbbbck..../...kccccccck..../....kkkkkkk...../................/................"],"CAMISETA":["k#2b1b24|w#ffffff|a#c0392b|b#9a2a20|y#f0c040","................/...kkkk..kkkk.../..kaaakkkkaaak../.kaaaaawwaaaaak./kaaaaaaaaaaaaaak/kaabkaaaaaakbaak/.kkbkaayyaakbkk./...kaayyyyaak.../...kaaayyaaak.../...kaaaaaaaak.../...kaaaaaaaak.../...kbaaaaaabk.../...kbbbbbbbbk.../...kkkkkkkkkk.../................/................"],"LENDARIO":["k#2b1b24|a#e8f6ff|b#a8c8e0|y#f0c040|o#b8842a|m#8a5030",".............kk./............kak./...........kabk./..........kabk../.........kabk.../........kabk..../.......kabk...../..kk..kabk....../..kykkabk......./...kyybk......../....kyyk......../...kmkkyk......./..kmk..kyk....../.kok....kk....../.kk............./................"],"MINIATURA":["k#2b1b24|a#f4c8a0|b#d89870|h#6a3a20|r#4a7ac0|q#2a4a80|g#a0a0a8|d#6a6a74","......kkkk....../.....khhhhk...../....khhhhhhk..../....khaaaahk..../....kakaakak..../....kaaaaaak..../.....kabbak...../....krrrrrrk..../...krrrrrrrrk.../...kakrrrrkak.../....kqqqqqqk..../....kqqkkqqk..../..kkkkkkkkkkkk../..kggggggggggk../..kddddddddddk../..kkkkkkkkkkkk.."],"CHAVEIRO":["k#2b1b24|a#d8dce4|b#9aa0aa|m#a86a3a|n#6a4020|g#c0c4cc","...kkkk........./..kaaaak......../.kak..kak......./.kak..kak......./..kaaaak......../...kkbkk......../.....kbk......../....kkkkkkkkk.../...kgggggggggk../..kggkkkmkkkggk./..kgk..kmk..kgk./.......kmk....../.......kmk....../.......knk....../.......knk....../.......kkk......"],"PINGENTE_ROLHA":["k#2b1b24|w#ffffff|a#d8a870|b#b0804a|c#806030|r#d83a3a|y#f0c040","....kkkkkkkk..../...kaaaaaaaak.../...kabbbbbbck.../...kabbbbbbck.../....kbbbbbck..../....kkkkkkkk..../.......kk......./.......ky......./......kyyk....../.....kyyyyk...../....krrwrrrk..../....krrrrrrk..../.....krrrrk...../......krrk....../.......kk......./................"],"IMA_BRASAO":["k#2b1b24|a#e05050|b#b02a2a|g#d8dce4|d#9aa0aa","................/...kkkk..kkkk.../...kggk..kggk.../...kddk..kddk.../...kkkk..kkkk.../...kaak..kaak.../...kaak..kaak.../...kaak..kaak.../...kaabkkbaak.../...kaaabbaaak.../....kaaaaaak..../.....kbbbbk...../......kkkk....../................/................/................"],"VASO_SUCULENTA":["k#2b1b24|w#ffffff|g#6ac070|h#3a9050|d#22603a|a#c87a50|b#a05a34","................/.......kk......./......kgdk....../..kk.kgghdk.kk../.kggkkghhdkkgdk./.kgghkghhdkghdk./..kghhghhdhhdk../...kkhhhhhdkk.../..kkkkkkkkkkkk../..kaaaaaaaaabk../...kaaaaaaabk.../...kaawaaaabk.../...kaaaaaaabk.../....kbbbbbbk..../....kkkkkkkk..../................"],"FONE_FIO":["k#2b1b24|a#f4f4f4|b#c8c8d0|c#8a8a98","................/..kkk....kkk..../.kaaak..kaaak.../.kabak..kabak.../.kabbk..kabbk.../..kck....kck..../..kck....kck..../..kck....kck..../...kck..kck...../....kcckck....../.....kcck......./......kck......./......kck......./.....kbbbk....../.....kkkkk....../................"],"VENTILADOR":["k#2b1b24|a#bfe6ff|b#6ab0e0|g#d8dce4|d#8a90a0","......kkkk....../....kkaaaakk..../...kaakaakaak.../..kaabkaakbaak../..kabbbkkbbbak../.kaakkkkkkkkaak./.kaaaakddkaaaak./.kaakkkkkkkkaak./..kabbbkkbbbak../..kaabkaakbaak../...kaakaakaak.../....kkaaaakk..../......kddk....../......kddk....../....kkggggkk..../....kkkkkkkk...."],"SQUEEZE":["k#2b1b24|w#ffffff|a#4ac0a0|b#2a9078|c#1a6050|g#e8e8ec|d#a0a0a8","........kk....../.......kgk....../......kkdkk...../.....kggggk...../.....kddddk...../....kaaaaaak..../....kawaaabk..../....kawaaabk..../....kaaaaabk..../....kggggggk..../....kaaaaabk..../....kawaaabk..../....kaaaaabk..../....kbbbbbck..../.....kkkkkk...../................"],"MARCADOR":["k#2b1b24|a#7a1f33|b#5c1526|y#f0c040|o#b8842a","....kkkkkkkk..../....kaaaaaak..../....kayyyyak..../....kayooyak..../....kayyyyak..../....kaaaaaak..../....kaaaaaak..../....kaaaaaak..../....kaaaaaak..../....kaaaaaak..../....kaaaaaak..../....kaabbaak..../....kabkkbak..../....kbk..kbk..../....kk....kk..../................"],"KIT_PAPELARIA":["k#2b1b24|y#ffe07a|o#e8b030|p#ff9ab0|a#4a7ac0|b#2a4a80","...........kk.../..........kak.../.........kabk.../..kkkkkkkkbk..../..kyyyyyykkk..../..kyoooooyk...../..kyyyyyyyykk.../..kyooooookppk../..kyyyyyyykppk../..kyooooookppk../..kyyyyyyykppk../..kooooooookkk../...kkkkkkkkk..../................/................/................"],"CARREGADOR":["k#2b1b24|a#f4f4f4|b#c8c8d0|c#8a8a98|y#f0c040|g#a0a0a8","....k....k....../....kg...kg...../....kg...kg...../..kkkkkkkkkkk.../..kaaaaaaaaabk../..kaaaaaykaabk../..kaaaaykaaabk../..kaaayyyyyabk../..kaaaaakyaabk../..kaaaakyaaabk../..kbbbbbbbbbck../...kkkkkkkkkk.../......kck......./......kck......./.......kck....../........kck....."],"CADEIRA_TRONO":["k#2b1b24|a#c0392b|b#8a2020|y#f0c040|o#b8842a|m#8a5a2a","...k...kk...k.../..kyk.kyyk.kyk../..kyykyooykyyk../..kyaaaaaaaayk../..kyabbbbbbayk../..kyaaaaaaaayk../..kyaaayyaaayk../..kyaaaaaaaayk../..kyaaaaaaaayk../.kkkkkkkkkkkkkk./.kyyyyyyyyyyyyk./.kooooooooooook./.kkmkkkkkkkkmkk./..kmk......kmk../..kok......kok../..kkk......kkk.."],"CONVERSA_CRESCIMENTO":["k#2b1b24|a#ffffff|b#d8e0ea|g#4cb060|h#2a7a40|y#f0c040","..kkkkkkkkk...../.kaaaaaaaaak..../.kaagaaaaaak..../.kaghgaaaaak..../.kaagaayyaak..../.kaagaaaaaak..../..kkaakkkkk...../...kak.kkkkkkkk./...kk.kbbbbbbbbk/......kbbggggbbk/......kbbbbbbbbk/......kbbggbbbbk/.......kkkkkbbk./...........kbk../...........kk.../................"],"MENTORIA":["k#2b1b24|a#fff6e0|b#e8d8b0|r#7a1f33|y#f0c040|o#b8842a","........k......./.......kyk....../....k.kyyyk.k.../.....kyyyyyk..../......kyoyk...../.....kyk.kyk..../................/.kkkkkkkkkkkkkk./kaaaaaabkaaaaaak/kakkkaabkakkkaak/kaaaaaabkaaaaaak/kakkkkabkakkkkak/kaaaaaabkaaaaaak/kbbbbbbrrbbbbbbk/.kkkkkkkkkkkkkk./................"],"MASCOTE_3D":["k#2b1b24|w#ffffff|a#c89060|b#a06a3a|f#f4e0c0|o#e07a20","................/...kk......kk.../...kakkkkkkak.../...kaaaaaaaak.../..kaffaaaaffak../..kfwkfaafwkfk../..kfkkfaafkkfk../..kaffaooaffak../..kaaaaookaaak../..kabffffffbak../..kabffffffbak../...kbfffffffk.../...kbbffffbbk.../....kbbbbbbk..../....kokkkkok..../....kk....kk...."],"CINEMA_PAR":["k#2b1b24|a#ffd060|b#e8a020|r#d83a3a|q#a02020|c#ffe8a0","................/......kkkkkkkkk./......krrrrrrrk./..kkkkkkkkkrqrk./.kaaaaaaaaakrqk./.kakaaaaaakbrqk./.kaaacccaaabkqk./..kaaaaaaaabkk../..kaaacccaabk.../.kaaaaaaaaaabk../.kakaaaaaakabk../.kaaaaaaaaaabk../.kbbbbbbbbbbbk../.kkkkkkkkkkkkk../................/................"],"COPO_TERMICO":["k#2b1b24|w#ffffff|a#5a6a8a|b#3a4a6a|c#2a3450|g#d8dce4|d#9aa0aa|y#f0c040","................/...kkkkkkkk...../..kggggggggk..../..kddddddddk..../..kkkkkkkkkk..../...kaaaaaabkkk../...kawaaaabk.k../...kawayaabk.k../...kaaaaaabk.k../...kawaaaabkkk../...kaaaaaabk..../....kaaaabk...../....kbbbbck...../....kkkkkk....../................/................"],"POWERBANK":["k#2b1b24|a#4a4a5a|b#2e2e3a|g#4cd070|h#2a9a48|y#f0c040","................/.....kkkk......./....kkkkkkkk..../...kaaaaaaaak.../...kabbbbbbak.../...kabggggbak.../...kabhhhhbak.../...kabggggbak.../...kabhhhhbak.../...kabggggbak.../...kabhhhhbak.../...kabbbbbbak.../...kaaayaaaak.../...kkkkkkkkkk.../................/................"],"FONE_BT":["k#2b1b24|a#7a5ad0|b#5a3aa8|c#3a2478|g#d8d0f0","................/.....kkkkkk...../...kkaaaaaakk.../..kaabkkkkbaak../..kabk....kbak../.kabk......kbak./.kak........kak./.kak........kak./kkkkk......kkkkk/kbgak......kagbk/kbgak......kagbk/kbgak......kagbk/kbbck......kcbbk/.kkk........kkk./................/................"],"POSTO_PREFERIDO":["k#2b1b24|m#b07a4a|n#805030|r#d83a3a|g#a0a0a8|a#bfe6ff","...........k..../...........krr../...........krrr./...........krr../...kkkkk...k..../...kaaak...k..../...kaaak...k..../...kkgkk...k..../..kkkkkkkkkkkkk./..kmmmmmmmmmmmk./..knnnnnnnnnnnk./..kkkkkkkkkkkkk./...kn.......kn../...kn.......kn../...kk.......kk../................"],"DIA_OUTRA_FUNCAO":["k#2b1b24|a#4cb060|b#2a7a40|c#5a9ae8|d#2a5aa8","................/..........k...../..........kk..../..kkkkkkkkkak.../..kaaaaaaaaaak../..kbbbbbbbbbbak./..kkkkkkkkkbk.../..........kk..../.....k....k...../....kk........../...kckkkkkkkkk../..kccccccccccck./.kdcddddddddddk./...kdkkkkkkkkkk./....kk........../.....k.........."],"ALMOCO_LIDERANCA":["k#2b1b24|a#ffffff|b#d8dce4|r#d85a3a|y#f0c040|v#6ac070","................/k.k.......k...../k.k..kkkkkkk..../k.k.kaaaaaaak.../kkkkabbbbbbbak../.kkabbryyrvbbak./.kkabryyyrvvbak./.kkabbrrrvvbbak./.kkabbbbbbbbbak./.kk.kabbbbbbak../.kk..kaaaaaaak../.kk...kkkkkkk.../.kk............./................/................/................"],"SUPORTE_CELULAR":["k#2b1b24|a#3a3a4a|b#5ab0e0|c#2a78b0|m#7a1f33|n#5c1526","................/.....kkkkkk...../....kaaaaaak..../....kabbbbak..../....kabcbbak..../....kabbcbak..../....kabbbbak..../....kabbbbak..../....kaaaaaak..../..kkkkkkkkkkk.../..kmmmmmmmmmk.../...kmmmmmmmk..../..kmmmmmmmmmk.../..knnnnnnnnnk.../..kkkkkkkkkkk.../................"],"RECARGA":["k#2b1b24|a#3a3a4a|b#6ac070|c#3a9050|y#f0c040","................/....kkkkkkk...../...kaaaaaaak..../...kabbbbbak..../...kabbybbak..../...kabyyybak..../...kabbybbak..../...kabbbbbak..k./...kabbbbbak.kyk/...kabcccbakkyyk/...kaaaaaaak.kyk/...kaaakaaak..k./....kkkkkkk...../................/................/................"],"CAIXA_SOM":["k#2b1b24|w#ffffff|a#d83a6a|b#a82050|c#3a2a34|g#5a4a54","................/...kkkkkkkkkk.../..kaaaaaaaaaak../..kakkkkkkkkak../..kakcgcgcgkak../..kakgcccccgak../..kakcccwcccak../..kakgcccccgak../..kakcgcgcgkak../..kakkkkkkkkak../..kabbbbbbbbak../...kkkkkkkkkk.../................/................/................/................"],"MOCHILA":["k#2b1b24|a#4a7ac0|b#2a5090|c#1a3460|y#f0c040","......kkkk....../.....kk..kk...../...kkkkkkkkkk.../..kaaaaaaaaaak../..kaaaaaaaaabk../..kaaaaaaaaabk../..kkkkkkkkkkkk../..kabbbbbbbbbk../..kabyyyyyybbk../..kabbbbbbbbbk../..kabbbbbbbbbk../..kaaaaaaaaabk../..kbbbbbbbbbck../...kkkkkkkkkk.../................/................"],"SMARTBAND":["k#2b1b24|a#2a2a34|b#4a4a5a|g#4cd0f0|h#2a90c0|p#e04a7a",".....kkkkk....../.....kpppk....../.....kpppk....../....kkkkkkk...../...kaaaaaaak..../...kabbbbbak..../...kabggghak..../...kabghhhak..../...kabgghhak..../...kabbbbbak..../...kaaaaaaak..../....kkkkkkk...../.....kpppk....../.....kpppk....../.....kkkkk....../................"],"TRILHA_MESTRE":["k#2b1b24|a#b0aab0|b#86808a|c#5e5862|y#f0c040|s#ffffff","........k......./........kyy...../........kyyy..../........kyy...../........k......./.......kkk....../......kaaak...../.....kasaabk..../....kaaaabbbk.../...kaaaabbbbbk../..kaaabbbbbcbck./.kaabbbbbccbcbk./kkkkkkkkkkkkkkkk/................/................/................"],"ALMOFADA_LOMBAR":["k#2b1b24|a#6a8ad0|b#4a68b0|c#2e4a88|y#f0c040","................/................/..kk........kk../..kakkkkkkkkak../...kaaaaaaaak.../..kaaaaaaaaaak../..kaaaayyaaabk../..kaaayyyyaabk../..kaaaayyaaabk../..kbaaaaaaabbk../...kbbbbbbbbk.../..kckkkkkkkkck../..kk........kk../................/................/................"],"PLACA_MESA":["k#2b1b24|a#7a1f33|b#5c1526|y#f0c040|g#ffffff","................/................/................/...kkkkkkkkkkk../..kaaaaaaaaaaak./..kayyyykggaaak./..kaaaaaakgkgak./..kayyyaakggkak./..kaaaaaaaaaaak./.kbbbbbbbbbbbbbk/.kkkkkkkkkkkkkkk/................/................/................/................/................"],"VALE_DELIVERY":["k#2b1b24|a#e04a3a|b#b02a20|y#fff0c0|g#4cb060","................/......kkkk....../.....kk..kk...../.....k....k...../...kkkkkkkkkk.../...kaaaaaaaak.../...kaayyyyaak.../...kayaaaayak.../...kaayyyyaak.../...kaaaaaaaak.../...kaaggggaak.../...kbbbbbbbbk.../...kkkkkkkkkk.../................/................/................"],"DIORAMA":["k#2b1b24|a#d8b080|r#c0392b|q#8a2020|g#6ac070|h#3a9050|m#8a5a2a|s#a0a0a8","................/......kk......../.....krrk......./....krrrrk..kk../...krrqqrrk.kgk./..krrrrrrrrkghgk/...kaaaaaak.kghk/...kakkaaak..kk./...kakkamak..km./..kkkkkkkkkkkkk./.kgggggggggggggk/.ksssssssssssssk/.kkkkkkkkkkkkkkk/................/................/................"],"BUSTO":["k#2b1b24|a#c8ccd4|b#9aa0aa|c#6a707a|m#7a1f33|y#f0c040","................/......kkkk....../.....kaaaak...../....kaaaaaak..../....kaakaakk..../....kaaaaabk..../.....kabbbk...../......kbbk....../...kkaaaaaakk.../..kaaaaaaaabbk../..kaaaaaaabbck../...kkkkkkkkkk.../....kmmmmmmk..../....kmyyyymk..../...kkkkkkkkkk.../................"],"VALE_LIVRO":["k#2b1b24|a#2e7a5a|b#1e5a40|y#f0c040|p#fff6e0|q#e8d8b0","................/....kkkkkkkkk.../...kaaaaaaaaak../...kaayyyyyaak../...kaaaaaaaaak../...kaayyyyaaak../...kaaaaaaaaak../...kaaaaaaaaak../...kaaaaaaaaak../...kaaaaaaaaak../...kbpppppppppk./...kbqqqqqqqqk../....kkkkkkkkk.../................/................/................"],"ESTATUA":["k#2b1b24|a#fff0a0|b#f0c040|c#b8842a|g#b0aab0|h#86808a","......kkkk....../.....kaaaak...../.....kabbbk...../......kbbk....../....kkabbbkk..../...kabbbbbbck.../...kbkbbbbkck.../...kbkbbbbkck.../.....kbbbck...../.....kbkkck...../.....kbk.kck..../...kkkkkkkkkk.../...kgggggggghk../..kkkkkkkkkkkkk./..khhhhhhhhhhhk./..kkkkkkkkkkkkk."],"ENFEITE_NATAL":["k#2b1b24|w#ffffff|a#e84a4a|b#b82a2a|c#801a1a|y#f0c040|o#b8842a","........k......./.......k.k....../........k......./......kkkk....../......kyok....../....kkkkkkkk..../...kaawaaaabk.../..kawwaaaaabbk../..kawaaaaaaabk../..kyyyyyyyyyyk../..kaaaaaaaabbk../..kaaaaaaabbck../...kbbbbbbbck.../....kkkkkkkk..../................/................"],"DJ_SETOR":["k#2b1b24|a#b070e0|b#7a40b0","................/........kkkkkkk./........kaaaaak./........kakkkkk./........kak..kk./........kak..kk./........kak..kk./........kak..kk./....kkkkkak.kkkk/...kaaaaaakkaaak/...kaaaaabkkaabk/...kbaaabbk.kbk./....kkkkkk....../................/................/................"],"ROLETA":["k#2b1b24|w#ffffff|r#d83a3a|y#f0c040|g#4cb060|b#4a7ac0|p#b070e0|m#8a5a2a|n#5a3a1a",".......kk......./......kyyk....../.......kk......./....kkkkkkkk..../...kryyybbbgk.../..krryyybbbggk../..krrryybbgggk../..kpppkkkkgggk../..kpppkwwkrrrk../..kpppkkkkrrrk../..kppbbbyyrrrk../...kpbbbyyyrk.../....kkkkkkkk..../.....kmmmmk...../....kmmmmmmk..../....knnnnnnk...."],"LANCHE":["k#2b1b24|w#ffffff|a#f6d28a|b#d8a850|c#b88a40|g#7ab040|r#d04a3a|y#f0d060|m#8a4a2a","................/................/....kkkkkkkk..../...kaaaawaaak.../..kaawaaaaaaak../..kbbbbbbbbbbk../..kgggggggggk.../..krrrrrrrrrrk../..kyyyyyyyyyyk../..kmmmmmmmmmmk../..kbbbbbbbbbbk../...kcccccccck.../....kkkkkkkk..../................/................/................"]};
+const LJ_CACHE=new Map();
+const ljEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function ljSprite(id,tam){const d=LJ_SPR[id];if(!d)return "";let s=LJ_CACHE.get(id);
+  if(!s){const pal={};d[0].split("|").forEach(x=>{pal[x[0]]=x.slice(1)});const rows=d[1].split("/");let r="";
+    rows.forEach((l,y)=>{let x=0;while(x<16){const c=l[x];if(c==="."||!pal[c]){x++;continue}let e=x+1;while(e<16&&l[e]===c)e++;r+=`<rect x="${x}" y="${y}" width="${e-x+.04}" height="1.04" fill="${pal[c]}"/>`;x=e}});
+    s=`viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;LJ_CACHE.set(id,s)}
+  return `<svg width="${tam}" height="${tam}" ${s}`}
+window.ljSprite=ljSprite;
+
+const LJ_FAM={
+ ele:{nome:"Eletrônicos",cor:"#3aa6b8",ids:["FONE_FIO","VENTILADOR","SQUEEZE","CARREGADOR","COPO_TERMICO","POWERBANK","FONE_BT","CAIXA_SOM","MOCHILA","SMARTBAND"]},
+ gost:{nome:"Gostosuras",cor:"#e0457a",ids:["DOCE","CHOCOLATE","LANCHE"]},
+ vale:{nome:"Vales",cor:"#e8a020",ids:["CINEMA_PAR","RECARGA","VALE_DELIVERY","VALE_LIVRO"]},
+ forja:{nome:"Forja 3D",cor:"#8a96b8",ids:["CHAVEIRO","PINGENTE_ROLHA","IMA_BRASAO","VASO_SUCULENTA","MARCADOR","MASCOTE_3D","SUPORTE_CELULAR","PLACA_MESA","DIORAMA","BUSTO","ESTATUA","MINIATURA","LENDARIO","ENFEITE_NATAL"]},
+ rein:{nome:"Brindes do Reino",cor:"#c0392b",ids:["BRASAO","CANECA","CAMISETA","KIT_PAPELARIA","ALMOFADA_LOMBAR"]},
+ pod:{nome:"Poderes",cor:"#e07a30",ids:[]},
+ cos:{nome:"Cosméticos",cor:"#a464e4",ids:[]},
+ priv:{nome:"Privilégios",cor:"#f0c040",ids:["CADEIRA_TRONO","POSTO_PREFERIDO","DJ_SETOR"]},
+ car:{nome:"Carreira",cor:"#4cb060",ids:["CONVERSA_CRESCIMENTO","MENTORIA","DIA_OUTRA_FUNCAO","ALMOCO_LIDERANCA","TRILHA_MESTRE"]},
+ out:{nome:"Outros",cor:"#8a7a90",ids:[]}
+};
+const ljDigital=id=>id==="ROLETA"||String(id).startsWith("IT-");
+function ljFam(it){const id=String(it.id||"");
+  if(id==="ROLETA")return "sorte";
+  if(id.startsWith("IT-")){const x=id.slice(3);if((typeof V==="function"&&V(x))||/^Cosm/i.test(it.desc||""))return "cos";return "pod"}
+  for(const k in LJ_FAM)if(LJ_FAM[k].ids.includes(id))return k;
+  const t=((it.nome||"")+" "+(it.desc||"")).toLowerCase();
+  if(/fone|som|carreg|bateria|power|garraf|copo|ventil|mochila|band|rel[oó]gio/.test(t))return "ele";
+  if(/doce|bala|chocolate|bombom|lanche/.test(t))return "gost";
+  if(/vale|ingresso|cinema|recarga|cart[aã]o-presente/.test(t))return "vale";
+  if(/3d|impress/.test(t))return "forja";
+  if(/mentor|carreira|curso|lideran/.test(t))return "car";
+  return "out"}
+// palavra-chave -> ícone, para prêmios criados depois pelo Chanceler
+const LJ_CHAVES=[[/fone.*(bluetooth|sem fio)|headphone/,"FONE_BT"],[/fone/,"FONE_FIO"],[/caixa de som|caixinha/,"CAIXA_SOM"],[/carregador|cabo/,"CARREGADOR"],[/power ?bank|bateria/,"POWERBANK"],
+ [/squeeze|garrafa|garrafinha/,"SQUEEZE"],[/copo/,"COPO_TERMICO"],[/ventilador/,"VENTILADOR"],[/mochila|bolsa|sacola/,"MOCHILA"],[/smartband|rel[oó]gio|pulseira/,"SMARTBAND"],
+ [/chocolate|barra/,"CHOCOLATE"],[/doce|bala|bombom/,"DOCE"],[/lanche|sandu/,"LANCHE"],[/cinema|ingresso/,"CINEMA_PAR"],[/recarga/,"RECARGA"],[/delivery|comida/,"VALE_DELIVERY"],[/livro|livraria/,"VALE_LIVRO"],
+ [/caneca|x[ií]cara/,"CANECA"],[/camis|uniforme|moletom/,"CAMISETA"],[/bras[aã]o/,"BRASAO"],[/chaveiro/,"CHAVEIRO"],[/[ií]m[aã]/,"IMA_BRASAO"],[/vaso|planta|suculenta/,"VASO_SUCULENTA"],
+ [/marcador/,"MARCADOR"],[/caneta|papel|caderno|bloco/,"KIT_PAPELARIA"],[/almofada/,"ALMOFADA_LOMBAR"],[/mascote/,"MASCOTE_3D"],[/suporte/,"SUPORTE_CELULAR"],[/placa/,"PLACA_MESA"],
+ [/diorama|cen[aá]rio/,"DIORAMA"],[/busto/,"BUSTO"],[/est[aá]tua/,"ESTATUA"],[/natal|enfeite/,"ENFEITE_NATAL"],[/m[uú]sica|playlist|dj/,"DJ_SETOR"],[/trono|cadeira/,"CADEIRA_TRONO"],
+ [/bancada|posto/,"POSTO_PREFERIDO"],[/mentoria/,"MENTORIA"],[/almo[cç]o|jantar|caf[eé] da manh/,"ALMOCO_LIDERANCA"],[/conversa/,"CONVERSA_CRESCIMENTO"],[/fun[cç][aã]o|etapa/,"DIA_OUTRA_FUNCAO"],
+ [/mestre|lideran/,"TRILHA_MESTRE"],[/roleta|surpresa/,"ROLETA"],[/lend[aá]ri|espada|equipamento/,"LENDARIO"]];
+function ljIconeId(it){const id=String(it.id||"");if(LJ_SPR[id])return id;
+  const t=((it.nome||"")+" "+(it.desc||"")).normalize("NFC").toLowerCase();for(const [re,k] of LJ_CHAVES)if(re.test(t))return k;return ""}
+
+window.iconeItem=iconeItem=(orig=>function(it,tam=48){it=it||{};const id=String(it.id||"");
+  if(id==="MINIATURA")return orig(it,tam);
+  if(id.startsWith("IT-")){const x=id.slice(3);
+    if(typeof V==="function"&&V(x)&&typeof iconeVis==="function")return iconeVis(x,tam);
+    const p=typeof ITEM==="function"&&ITEM(x);if(p&&SFX&&SFX.icone)return SFX.icone(p.ic,tam,SFX.RAR&&SFX.RAR[p.rar]);}
+  const k=ljIconeId(it);return k?ljSprite(k,tam):orig(it,tam)})(iconeItem);
+
+// ---------- estilo ----------
+const st=document.createElement("style");st.textContent=`
+.lj-fams{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:6px 0 4px;scrollbar-width:none}
+.lj-fams::-webkit-scrollbar{display:none}
+.lj-fams button{flex:none;font:inherit;font-size:14px;min-height:40px;padding:0 12px;background:#241c2e;border:2px solid #3a2e44;color:var(--tx);display:flex;align-items:center;gap:6px;cursor:pointer}
+.lj-fams button i{width:10px;height:10px;display:inline-block}
+.lj-fams button[aria-pressed=true]{background:#4a3a1a;border-color:#a07a30;color:#ffe08a}
+.lj-sec{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:18px}
+.lj-sec i{width:12px;height:12px;display:inline-block;flex:none}
+.lj-sec small{color:var(--mu);font-size:13px;font-family:system-ui,sans-serif}
+.item .ic.lj-t{background:color-mix(in srgb,var(--lj) 26%,#2a2236);border-color:color-mix(in srgb,var(--lj) 70%,#3a2e44)}
+.item .ic.lj-t svg{max-width:52px;max-height:52px}
+.item .ic .lj-dg{position:absolute;right:-6px;top:-6px;background:#2a2236;border:2px solid var(--lj);color:#fff;font-size:10px;padding:0 3px;line-height:14px}
+.lj-rol{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0 4px;border:3px solid #f0c040;background:repeating-linear-gradient(45deg,#3a2a14 0 10px,#42301a 10px 20px)}
+.lj-rol .lj-rw{width:72px;height:72px;flex:none;display:grid;place-items:center;background:#241a10;border:3px solid #a07a30}
+.lj-rol b{font-size:18px;color:#ffe08a;display:block}
+.lj-rol details{margin-top:4px;font-size:13px;color:var(--mu)}
+.lj-rol summary{cursor:pointer;color:#ffe08a}
+.lj-rol table{border-collapse:collapse;margin-top:4px}.lj-rol td{padding:1px 8px 1px 0}.lj-rol td:last-child{text-align:right;white-space:nowrap}
+.lj-gira{display:grid;place-items:center;padding:18px 0}
+.lj-gira svg{animation:ljGira .5s linear infinite}
+@keyframes ljGira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.lj-gira svg{animation:none}}
+.item.trancado .ic.lj-t{filter:grayscale(.7) brightness(.8)}
+`;document.head.appendChild(st);
+
+let LJ_F="todos";
+const LJ_ROL=[["Cosmético comum ou incomum",40],["60 GC de volta",25],["Poder (Escudo ou Chave)",15],["Cosmético raro",12],["Doce",5],["Cosmético épico",2.5],["Par de ingressos de cinema",.5]];
+
+function ljCard(it,tier,fechada){const resta=it.qtd-(it.usados||0),lib=it.liberado!=null?it.liberado:it.tier<=tier,p=it.preco!=null?it.preco:precoFinal(it.gc),f=ljFam(it),cor=(LJ_FAM[f]||{cor:"#f0c040"}).cor,dig=ljDigital(it.id);
+  const ilim=dig||it.qtd>=999,meu=f==="cos"&&typeof INV!=="undefined"&&INV.some(x=>x.id===String(it.id).slice(3)&&!x.ret);let acao;
+  if(meu)acao=`<span class="tag">Já é seu</span>`;
+  else if(!lib)acao=`<span class="tag">${icone("cadeado",CINZAc,12)} nível ${it.nivel||it.tier*10}</span>`;
+  else if(fechada)acao=`<button class="btn" disabled>Em breve</button>`;
+  else if(resta<=0)acao=`<button class="btn" disabled>Esgotado</button>`;
+  else acao=`<button class="btn ok" data-comprar="${ljEsc(it.id)}" ${J.gc<p?"disabled":""}>${it.id==="ROLETA"?"Girar":dig?"Comprar":"Resgatar"}</button>`;
+  const linha=!lib?`Tier ${it.tier}`:ilim?(dig?"Chega na hora no inventário":"Sem limite"):resta>0?`Restam ${resta} este mês`:"Volta no dia 1";
+  return `<div class="caixa item ${resta<=0?"esgotado":!lib?"trancado":""}"><div class="ic lj-t" style="--lj:${cor}">${iconeItem(it,52)}</div>
+    <div class="meio"><b>${ljEsc(it.nome)}</b><div class="sub">${ljEsc(it.desc||"")}</div><div class="sub">${linha}</div></div>
+    <div class="acao"><span class="preco">${p<it.gc?`<s>${fmt(it.gc)}</s>`:""}${fmt(p)} GC</span>${acao}</div></div>`}
+
+window.telaLoja=telaLoja=function(){
+  const n=nivelDe(J.xp),tier=Math.floor(n/10),fechada=!!(LOJA_SRV&&!LOJA_SRV.aberta);
+  const vis=CATALOGO.filter(it=>it.ativo!==false);
+  const rol=vis.find(it=>it.id==="ROLETA");
+  const grupos={};vis.filter(it=>it.id!=="ROLETA").forEach(it=>{const f=ljFam(it);(grupos[f]=grupos[f]||[]).push(it)});
+  const ordem=Object.keys(LJ_FAM).filter(k=>grupos[k]&&grupos[k].length);
+  if(LJ_F!=="todos"&&!grupos[LJ_F])LJ_F="todos";
+  const ord=(a,b)=>{const la=(a.liberado!=null?a.liberado:a.tier<=tier)?0:1,lb=(b.liberado!=null?b.liberado:b.tier<=tier)?0:1;return la-lb||a.tier-b.tier||(a.preco??a.gc)-(b.preco??b.gc)};
+  const secs=(LJ_F==="todos"?ordem:[LJ_F]).map(k=>{const F=LJ_FAM[k],l=grupos[k].slice().sort(ord),pode=l.filter(i=>(i.liberado!=null?i.liberado:i.tier<=tier)).length;
+    return `<h2 class="lj-sec"><i style="background:${F.cor}"></i>${F.nome} <small>${pode} de ${l.length} liberados</small></h2>${l.map(it=>ljCard(it,tier,fechada)).join("")}`}).join("");
+  let rolH="";if(rol){const p=rol.preco!=null?rol.preco:precoFinal(rol.gc),lib=rol.liberado!=null?rol.liberado:rol.tier<=tier;
+    rolH=`<div class="lj-rol"><div class="lj-rw">${ljSprite("ROLETA",60)}</div><div style="flex:1;min-width:0"><b>Roleta do Baú</b><div class="sub" style="color:#f6e6c0">${fmt(p)} GC por giro. O prêmio sai na hora.</div>
+      <details><summary>Ver as chances</summary><table>${LJ_ROL.map(r=>`<tr><td>${r[0]}</td><td>${String(r[1]).replace(".",",")}%</td></tr>`).join("")}</table></details></div>
+      <div class="acao">${!lib||fechada?`<button class="btn" disabled>${fechada?"Em breve":"Nível "+(rol.nivel||rol.tier*10)}</button>`:`<button class="btn ok" data-comprar="ROLETA" ${J.gc<p?"disabled":""}>Girar</button>`}</div></div>`}
+  $("t-loja").innerHTML=`
+  <h2 style="margin-top:4px">Mercado Real <small>tier ${tier} · nível ${n} · ${fmt(J.gc)} GC</small></h2>
+  <div class="tiers">${Array.from({length:11},(_,i)=>`<span class="${i<=tier?"on":""} ${i===tier?"eu":""}">${i}</span>`).join("")}</div>
+  <p class="nota" style="margin-bottom:6px">Cada 10 níveis abrem um tier. O preço também segura: junte GC para os prêmios maiores.</p>
+  ${fechada?`<div class="caixa" style="border-color:#a07a30"><b>A loja abre ${LOJA_SRV.abre_em?"em "+dataBR(LOJA_SRV.abre_em):"em breve"}</b><div class="sub">Até lá, o GC vai se juntando no seu saldo.</div></div>`:""}${DESCONTO.pct>0?`<div class="faixa">${icone("bandeira",{a:"#fff6c0",b:"#f0c040"},22)}<div><b>${DESCONTO.pct}% em todos os itens</b><div class="sub" style="color:#e6f6d8">${DESCONTO.motivo}${ON?"":`. Vale até ${DESCONTO.ate}`}.</div></div></div>`:""}
+  ${rolH}
+  <div class="lj-fams" role="group" aria-label="Famílias de prêmios"><button data-ljf="todos" aria-pressed="${LJ_F==="todos"}">Todos</button>${ordem.map(k=>`<button data-ljf="${k}" aria-pressed="${LJ_F===k}"><i style="background:${LJ_FAM[k].cor}"></i>${LJ_FAM[k].nome}</button>`).join("")}</div>
+  ${secs}
+  ${LOJA_SRV&&LOJA_SRV.meus_resgates&&LOJA_SRV.meus_resgates.length?`<h2>Meus resgates</h2><div class="caixa tabela">${LOJA_SRV.meus_resgates.map(r=>`<div class="lm"><span class="lm-n"><b>${ljEsc(ac(r.nome))}</b><em>${dataBR(r.data)} · ${r.preco} GC</em></span><span class="lm-v"><span class="tag">${{SOLICITADO:"a entregar",ENTREGUE:"entregue",ESTORNADO:"estornado"}[r.status]||String(r.status).toLowerCase()}</span></span></div>`).join("")}</div>`:""}`;
+};
+
+// ---------- cliques: família e compra digital (fase de captura na window: roda antes da confirmação comum) ----------
+let LJ_OCUP=false;
+window.addEventListener("click",e=>{const b=e.target.closest("[data-ljf],[data-comprar],[data-ljok]");if(!b)return;const d=b.dataset;
+  if(d.ljf){e.stopImmediatePropagation();LJ_F=d.ljf;telaLoja();return}
+  if(d.comprar&&ljDigital(d.comprar)){e.stopImmediatePropagation();e.preventDefault();ljConfirmar(d.comprar);return}
+  if(d.ljok){e.stopImmediatePropagation();e.preventDefault();ljComprar(d.ljok);return}
+},true);
+
+function ljConfirmar(id){const it=CATALOGO.find(x=>x.id===id);if(!it)return;const p=it.preco!=null?it.preco:precoFinal(it.gc),rol=id==="ROLETA";
+  $("folha").innerHTML=`<h3>${rol?"Girar a Roleta do Baú?":"Comprar "+ljEsc(it.nome)+"?"}</h3>
+   <div class="caixa item"><div class="ic lj-t" style="--lj:${(LJ_FAM[ljFam(it)]||{cor:"#f0c040"}).cor}">${iconeItem(it,52)}</div><div class="meio"><b>${ljEsc(it.nome)}</b><div class="sub">${ljEsc(it.desc||"")}</div></div></div>
+   <table class="conf-t"><tr><td>Seu saldo agora</td><td>${fmt(J.gc)} GC</td></tr><tr><td>Preço</td><td style="color:#ff9a8a">− ${fmt(p)} GC</td></tr><tr class="tot"><td>Fica com</td><td>${fmt(J.gc-p)} GC</td></tr></table>
+   <div class="sub" style="margin-bottom:12px">${rol?"O prêmio sai na hora. Cosméticos e poderes entram no inventário. Se sair um prêmio físico, o seu Mestre entrega.":ljFam(it)==="pod"?"O poder entra no inventário na hora e vale por 30 dias. O uso segue as regras de sempre.":"O cosmético entra no inventário na hora. Equipe na tela do Herói."}</div>
+   <div class="botoes"><button class="btn neutro" data-ed="cancelar">Cancelar</button><button class="btn ok" data-ljok="${ljEsc(id)}">${rol?"Girar":"Comprar"}</button></div>`;abrirModal()}
+
+function ljSorteioDemo(){let x=Math.random()*100;for(const r of LJ_ROL){x-=r[1];if(x<0)return r[0]}return LJ_ROL[0][0]}
+function ljRevelar(it,premio,gc){const rol=it.id==="ROLETA";let ic,tit,txt,cor="#f0c040";
+  if(!premio||premio.tipo==="VISUAL"||premio.tipo==="PODER"){const pid=premio&&premio.item?("IT-"+premio.item):it.id;ic=iconeItem({id:pid,nome:premio?premio.nome:it.nome},104);tit=premio?ac(premio.nome):it.nome;
+    txt=(premio&&premio.tipo==="PODER")||ljFam(it)==="pod"?"Entrou no seu inventário. Vale por 30 dias.":"Entrou no seu inventário. Equipe na tela do Herói.";cor=premio&&premio.tipo==="PODER"?"#e07a30":"#a464e4"}
+  else if(premio.tipo==="GC"){ic=SFX.icone("moeda",104);tit=premio.gc+" GC de volta";txt="Não foi desta vez, mas parte do GC voltou.";cor="#e8b04a"}
+  else{const f=CATALOGO.find(c=>c.id===premio.item)||{id:premio.item,nome:premio.nome};ic=iconeItem(f,104);tit=ac(premio.nome);txt="Prêmio físico! O seu Mestre foi avisado e vai entregar.";cor="#4cb060"}
+  SFX.grande({cor,rot:rol?"ROLETA DO BAÚ":"COMPRA FEITA",tit,txt:txt+(gc!=null?` Saldo: ${fmt(gc)} GC.`:""),corpo:`<div class="ico">${ic}</div>`,s:rol?["fanfarra"]:["resgate"]})}
+
+async function ljComprar(id){if(LJ_OCUP)return;const it=CATALOGO.find(x=>x.id===id);if(!it)return;const rol=id==="ROLETA",p=it.preco!=null?it.preco:precoFinal(it.gc);
+  if(rol){$("folha").innerHTML=`<h3>Girando...</h3><div class="lj-gira">${ljSprite("ROLETA",120)}</div>`;try{SFX.som("plim")}catch(_){}}else fecharModal();
+  LJ_OCUP=true;const t0=Date.now();
+  try{
+    if(!ON){await new Promise(r=>setTimeout(r,rol?1400:200));J.gc-=p;let premio=null;
+      if(rol){const s=ljSorteioDemo();premio=/GC/.test(s)?{tipo:"GC",gc:60}:/Doce|cinema/.test(s)?{tipo:"FISICO",item:/Doce/.test(s)?"DOCE":"CINEMA_PAR",nome:/Doce/.test(s)?"Doce":"Par de ingressos de cinema"}:/Poder/.test(s)?{tipo:"PODER",item:"ESCUDO",nome:"Escudo do Combo"}:{tipo:"VISUAL",item:"CAPA_FLORESTA",nome:"Manto da Floresta"};if(premio.tipo==="GC")J.gc+=60}
+      fecharModal();ljRevelar(it,premio,J.gc);telaLoja();try{topo()}catch(_){}return}
+    const r=await api("comprarDigital",{item:id});if(rol){const w=1400-(Date.now()-t0);if(w>0)await new Promise(x=>setTimeout(x,w))}
+    fecharModal();await depois(null,()=>ljRevelar(it,r.premio,r.gc));
+  }catch(er){fecharModal();toast(er.message)}finally{LJ_OCUP=false}}
+
+// ---------- prévia (sem servidor): catálogo de exemplo igual ao da migração ----------
+if(!ON){const ex=[["DOCE","Doce",0,50,100,"Bala ou doce embalado",63],["ROLETA","Roleta do Baú",0,100,999,"Gire e ganhe um prêmio surpresa na hora"],["DJ_SETOR","DJ do setor",0,60,22,"Você escolhe a playlist do setor por um dia",9],["ENFEITE_NATAL","Enfeite de Natal",0,120,20,"Mercador do mês: enfeite 3D da guilda para a árvore",6],
+  ["CHOCOLATE","Barra de chocolate",1,90,30,"Chocolate de 90 g",12],["CHAVEIRO","Chaveiro da ferramenta",1,120,15,"Picareta, ampulheta ou arco da sua guilda, impresso em 3D",4],["PINGENTE_ROLHA","Pingente da rolha",1,100,20,"Enfeite 3D para a rolha do seu receptáculo"],["IMA_BRASAO","Ímã do brasão",1,80,20,"Brasão da guilda em 3D para a geladeira"],["VASO_SUCULENTA","Vaso com suculenta",1,200,10,"Vaso 3D da guilda com suculenta artificial"],
+  ["FONE_FIO","Fone de ouvido com fio",1,500,6,"Fone intra-auricular de boa marca",2],["VENTILADOR","Mini ventilador USB",1,550,6,"Ventilador de mesa, silencioso"],["SQUEEZE","Garrafinha squeeze",1,500,8,"Squeeze de 1 litro com a arte da guilda"],["BRASAO","Brasão personalizado",1,150,30,"Brasão da guilda com seu nome",9],
+  ["MARCADOR","Marcador de página",2,110,15,"Marcador 3D com o símbolo da guilda"],["KIT_PAPELARIA","Kit papelaria",2,250,10,"Caneta boa, post-its e bloquinho"],["CARREGADOR","Carregador turbo + cabo",2,600,6,"Carregador rápido com cabo de 2 m"],["CADEIRA_TRONO","Cadeira do Trono",2,300,12,"A cadeira decorada do Reino fica com você por uma semana"],["CONVERSA_CRESCIMENTO","Conversa de crescimento",2,250,4,"Uma hora com a liderança sobre os caminhos dentro da empresa"],["MENTORIA","Mentoria de carreira",2,500,3,"3 encontros com um líder: plano para crescer dentro da empresa"],
+  ["MASCOTE_3D","Mascote 3D",3,350,10,"Toupeira, coruja ou raposa impressa em 3D"],["CINEMA_PAR","Par de ingressos de cinema",3,900,4,"Dois vales-ingresso, para levar quem quiser",1],["COPO_TERMICO","Copo térmico da guilda",3,800,4,"Copo térmico de 900 ml com o brasão"],["POWERBANK","Power bank",3,900,4,"Bateria portátil de 10.000 mAh"],["FONE_BT","Fone bluetooth",3,1000,4,"Fone sem fio com estojo"],["POSTO_PREFERIDO","Posto preferido",3,250,12,"Você escolhe sua bancada por uma semana"],["DIA_OUTRA_FUNCAO","Um dia em outra função",3,400,2,"Acompanha um colega de outra etapa ou da liderança por um dia"],["ALMOCO_LIDERANCA","Almoço com a liderança",3,700,2,"Almoço com o gerente ou um diretor"],["CANECA","Caneca do Reino",3,400,8,"Caneca com a arte da guilda, agora mais rara",8],
+  ["SUPORTE_CELULAR","Suporte de celular",4,300,8,"Suporte de mesa 3D no formato da guilda"],["RECARGA","Recarga de celular",4,450,6,"Cartão de recarga de R$ 20"],["CAIXA_SOM","Caixinha de som bluetooth",4,1100,3,"Caixa portátil resistente a respingos"],["MOCHILA","Mochila",4,1100,2,"Mochila para notebook com o brasão bordado"],["SMARTBAND","Smartband",4,1200,2,"Pulseira com passos, sono e notificações"],["TRILHA_MESTRE","Trilha para Mestre",4,900,1,"Acompanha um Mestre por uma semana e se prepara para liderar"],
+  ["ALMOFADA_LOMBAR","Almofada lombar",5,600,4,"Almofada para a cadeira, com o brasão bordado"],["PLACA_MESA","Placa de mesa",5,500,6,"Seu nome, a guilda e o QR do seu perfil, em 3D"],["CAMISETA","Camiseta da guilda",6,800,4,"Camiseta com o brasão, agora mais rara"],["MINIATURA","Miniatura 3D do personagem",6,1000,5,"Seu herói impresso em 3D"],["VALE_DELIVERY","Vale-delivery",6,650,4,"Cartão-presente de R$ 30 em app de comida"],
+  ["DIORAMA","Diorama da guilda",7,900,3,"Cenário da guilda em 3D para a mesa"],["BUSTO","Busto do herói",8,1300,2,"Busto maior do seu avatar, em várias cores"],["VALE_LIVRO","Vale-livro",8,900,2,"Cartão-presente de R$ 40 em livraria"],["LENDARIO","Equipamento lendário 3D",9,1500,3,"Peça lendária impressa em 3D"],["ESTATUA","Estátua do Herói",10,2500,1,"Seu avatar de 15 cm sobre base com nome e ano"],
+  ["IT-ESCUDO","Escudo do Combo",0,120,999,"Poder: o próximo erro leve não quebra a sequência"],["IT-CHAVE","Chave do Tesouro",2,200,999,"Poder: 20% de desconto em um resgate da loja"],["IT-CALMARIA","Poção da Calmaria",3,350,999,"Poder: meta do dia 30% menor só no jogo"],["IT-TOCHA","Tocha da Guilda",5,500,999,"Poder: +10% de GC para a guilda no dia"]];
+  const cos={Comum:[0,60],Incomum:[0,120],Rara:[2,250],"Épica":[5,600]};
+  (typeof VIS!=="undefined"?VIS:[]).forEach(v=>{const c=cos[v.rar];if(c)ex.push(["IT-"+v.id,v.nome,c[0],c[1],999,"Cosmético "+({Comum:"comum",Incomum:"incomum",Rara:"raro","Épica":"épico"})[v.rar]+": "+v.cat])});
+  CATALOGO.length=0;ex.forEach(x=>CATALOGO.push({id:x[0],nome:x[1],tier:x[2],gc:x[3],qtd:x[4],desc:x[5],usados:x[6]||0}));
+  if(typeof DESCONTO!=="undefined")DESCONTO.pct=0}
+// redesenha a loja se ela já foi aberta antes deste módulo carregar (prévia ou cópia do celular)
+try{if(typeof papel!=="undefined"&&papel==="op"&&$("t-loja")&&$("t-loja").innerHTML)telaLoja()}catch(_){}
+}catch(er){console.error("loja 09/12",er)}
+}
 
 </script>
